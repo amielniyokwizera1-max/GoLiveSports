@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoLiveSports</title>
+
+<style>
+* {
+box-sizing: border-box;
+}
+
+body {
+margin: 0;
+background: #080808;
+color: white;
+font-family: Arial, sans-serif;
+}
+
+header {
+background: #ffcc00;
+color: black;
+padding: 25px 15px;
+text-align: center;
+font-size: 30px;
+font-weight: bold;
+}
+
+.top {
+display: flex;
+gap: 10px;
+padding: 20px;
+background: #171717;
+}
+
+button {
+cursor: pointer;
+}
+
+.top button {
+flex: 1;
+background: #ffcc00;
+color: black;
+border: none;
+padding: 20px 5px;
+border-radius: 15px;
+font-size: 20px;
+font-weight: bold;
+}
+
+h1 {
+color: #ffcc00;
+margin: 30px;
+}
+
+.category {
+display: block;
+width: 90%;
+margin: 15px auto;
+padding: 25px;
+background: #1c1c1c;
+border: 3px solid #ffcc00;
+border-radius: 22px;
+color: white;
+font-size: 25px;
+text-align: left;
+}
+
+.category:active {
+background: #ffcc00;
+color: black;
+}
+
+#content {
+padding: 15px;
+min-height: 150px;
+}
+
+nav {
+position: fixed;
+bottom: 0;
+width: 100%;
+display: flex;
+background: #ffcc00;
+}
+
+nav button {
+flex: 1;
+padding: 20px 2px;
+border: none;
+background: transparent;
+font-size: 18px;
+font-weight: bold;
+color: black;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+⚽ GoLiveSports
+</header>
+
+<div class="top">
+<button onclick="showNews()">📰 NEWS</button>
+<button onclick="showLive()">🔴 LIVE</button>
+</div>
+
+<h1>🔥 Live Events</h1>
+
+<h1>📺 Categories</h1>
+
+<div id="content">
+
+<button class="category" onclick="openCategory('Football')">
+📺 Football
+</button>
+
+<button class="category" onclick="openCategory('Cricket')">
+📺 Cricket
+</button>
+
+<button class="category" onclick="openCategory('Boxing')">
+📺 Boxing
+</button>
+
+<button class="category" onclick="openCategory('Formula 1')">
+📺 Formula 1
+</button>
+
+</div>
+
+<button onclick="enableNotifications()"
+style="padding:12px;font-size:20px;">
+🔔 NOTIFICATIONS
+</button>
+
+<nav>
+<button onclick="showLive()">📡 Live</button>
+<button onclick="showNews()">📰 News</button>
+<button onclick="showSports()">⚽ Sports</button>
+</nav>
+
+<script>
+
+function enableNotifications() {
+
+if (!("Notification" in window)) {
+alert("Your browser does not support notifications.");
+return;
+}
+
+Notification.requestPermission().then(function(permission) {
+
+if (permission === "granted") {
+
+new Notification("⚽ GoLiveSports", {
+body: "Notifications activated successfully!"
+});
+
+} else {
+
+alert("Please allow notifications.");
+
+}
+
+});
+
+}
+
+function showNews() {
+document.getElementById("content").innerHTML =
+"<h2>📰 Latest Sports News</h2><p>Welcome to GoLiveSports News!</p>";
+}
+
+function showLive() {
+document.getElementById("content").innerHTML =
+"<h2>🔴 LIVE EVENTS</h2><p>Live sports events will appear here.</p>";
+}
+
+function showSports() {
+document.getElementById("content").innerHTML =
+"<h2>⚽ SPORTS</h2><p>Choose your favourite sport.</p>";
+}
+
+function openCategory(name) {
+document.getElementById("content").innerHTML =
+"<h2>📺 " + name + "</h2><p>Welcome to " + name + " on GoLiveSports!</p>";
+}
+
+</script>
+
+</body><!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoLiveSports</title><style>
+body {
+margin: 0;
+background: #080808;
+color: white;
+font-family: Arial, sans-serif;
+}
+
+header {
+background: #ffcc00;
+color: black;
+padding: 22px;
+text-align: center;
+font-size: 25px;
+font-weight: bold;
+}
+
+button {
+background: #ffcc00;
+color: black;
+padding: 15px;
+border: none;
+border-radius: 10px;
+font-size: 18px;
+font-weight: bold;
+margin: 10px;
+}
+
+.content {
+padding: 20px;
+text-align: center;
+}
+
+.category {
+border: 3px solid #ffcc00;
+padding: 25px;
+margin: 15px;
+border-radius: 20px;
+font-size: 25px;
+}
+</style></head><body><header>⚽ GoLiveSports</header><div class="content"><button onclick="showNews()">📰 NEWS</button>
+
+<button onclick="showLive()">🔴 LIVE</button>
+
+<h1>🔥 Live Events</h1><h1>📺 Categories</h1><div class="category" onclick="openCategory('Football')">📺 Football</div><div class="category" onclick="openCategory('Cricket')">📺 Cricket</div><button onclick="enableNotifications()">🔔 NOTIFICATIONS</button>
+
+<div id="content"></div></div><script src="js/index.js"></script></body>
+</html
