@@ -355,8 +355,19 @@ const matches = [
 
 const channels = [
 
-const channels = [
+  // FOOTBALL
+  {
+    name: "Football Channel 1",
+    category: "Football",
+    stream: "AUTHORIZED_STREAM_URL"
+  },
 
+  // BASKETBALL
+  {
+    name: "Basketball Channel 1",
+    category: "Basketball",
+    stream: "AUTHORIZED_STREAM_URL"
+  },
     // FOOTBALL
     {
         name: "Football Channel 1",
@@ -400,66 +411,15 @@ const channels = [
     }
 
 ];
-        name: "Football Channel 1",
-        category: "Football",
-        stream: "AUTHORIZED_STREAM_URL"
-    },
+        
+    
 
-    // BASKETBALL
-    {
-        name: "Basketball Channel 1",
-        category: "Basketball",
-        stream: "AUTHORIZED_STREAM_URL"
-    },
+    
+    
+    
 
-    // CRICKET
-    {
-        name: "Cricket Channel 1",
-        category: "Cricket",
-        stream: "AUTHORIZED_STREAM_URL"
-    },
-
-    // TENNIS
-    {
-        name: "Tennis Channel 1",
-        category: "Tennis",
-        stream: "AUTHORIZED_STREAM_URL"
-    },
-
-    // RUGBY
-    {
-        name: "Rugby Channel 1",
-        category: "Rugby",
-        stream: "AUTHORIZED_STREAM_URL"
-    },
-
-    // OTHER SPORTS
-    {
-        name: "Sports Channel 1",
-        category: "Other",
-        stream: "AUTHORIZED_STREAM_URL"
-    }
-
-];
-
-];
-
-// ==================================
-// DISPLAY MATCHES
-// ==================================
-
-let category = "All";
-let filter = "all";
-
-function displayMatches() {
-
-  const box = document.getElementById("matches");
-
-  box.innerHTML = "";
-
-  let results = matches.filter(m => {
-
-    const categoryOK =
+    
+    
       category === "All" || m.category === category;
 
     const filterOK =
