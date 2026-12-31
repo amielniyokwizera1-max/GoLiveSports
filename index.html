@@ -12,101 +12,95 @@
 
 body {
   margin: 0;
-  background: #08111f;
+  background: #07111f;
   color: white;
   font-family: Arial, sans-serif;
 }
 
 header {
-  background: #101e32;
-  padding: 20px;
   text-align: center;
-  border-bottom: 2px solid #00d9ff;
+  padding: 35px 10px;
+  background: #101f33;
+  border-bottom: 4px solid #00c8ee;
 }
 
 header h1 {
-  color: #00d9ff;
-  margin: 0;
+  color: #00c8ee;
+  font-size: 35px;
+  margin: 10px;
 }
 
 header p {
   color: #aaa;
+  font-size: 16px;
 }
 
 .categories {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  padding: 15px;
+  gap: 12px;
+  padding: 30px 10px;
 }
 
 button {
-  background: #172a43;
+  background: #172b43;
   color: white;
-  border: 1px solid #00bfff;
-  padding: 12px 17px;
-  border-radius: 8px;
+  border: 2px solid #00bce8;
+  border-radius: 13px;
+  padding: 17px 20px;
+  font-size: 17px;
   cursor: pointer;
 }
 
 button.active {
-  background: #00a9d6;
-  color: white;
+  background: #00afd2;
 }
 
-.container {
-  padding: 15px;
-  max-width: 850px;
-  margin: auto;
+main {
+  padding: 20px;
+  min-height: 350px;
 }
 
 h2 {
-  color: #00d9ff;
+  color: #00c8ee;
+  font-size: 28px;
+}
+
+#status {
+  text-align: center;
+  color: #00c8ee;
+  margin: 25px 0;
 }
 
 .match {
-  background: #14243a;
+  background: #14263b;
+  border: 1px solid #087fa8;
+  border-radius: 12px;
   padding: 16px;
-  border-radius: 10px;
-  margin-bottom: 12px;
-  border-left: 4px solid #00d9ff;
+  margin: 12px 0;
 }
 
-.teams {
-  font-size: 16px;
+.match p {
+  margin: 8px 0;
+}
+
+.score {
+  color: #00d8ff;
+  font-size: 23px;
   font-weight: bold;
   text-align: center;
 }
 
-.score {
-  color: #00e5ff;
-  font-size: 23px;
-  text-align: center;
-  margin: 10px;
-}
-
-.status {
-  text-align: center;
+.league {
   color: #aaa;
   font-size: 13px;
 }
 
-.loading {
-  text-align: center;
-  padding: 25px;
-  color: #00d9ff;
-}
-
-.error {
-  color: #ff7777;
-  text-align: center;
-}
-
 footer {
   text-align: center;
-  padding: 25px;
-  color: #888;
+  padding: 30px 10px;
+  color: #999;
 }
 </style>
 </head>
@@ -119,127 +113,224 @@ footer {
 </header>
 
 <div class="categories">
-  <button class="active" onclick="loadFootball(this)">⚽ Football</button>
-  <button onclick="showCategory('Basketball',this)">🏀 Basketball</button>
-  <button onclick="showCategory('Cricket',this)">🏏 Cricket</button>
-  <button onclick="showCategory('Tennis',this)">🎾 Tennis</button>
-  <button onclick="showCategory('Boxing',this)">🥊 Boxing</button>
-  <button onclick="showCategory('Rugby',this)">🏉 Rugby</button>
+
+<button class="active" onclick="loadSport('football',this)">
+⚽ Football
+</button>
+
+<button onclick="loadSport('basketball',this)">
+🏀 Basketball
+</button>
+
+<button onclick="loadSport('cricket',this)">
+🏏 Cricket
+</button>
+
+<button onclick="loadSport('tennis',this)">
+🎾 Tennis
+</button>
+
+<button onclick="loadSport('boxing',this)">
+🥊 Boxing
+</button>
+
+<button onclick="loadSport('rugby',this)">
+🏉 Rugby
+</button>
+
 </div>
 
-<div class="container">
-  <h2 id="title">⚽ Football Scores</h2>
-  <div id="scores">
-    <div class="loading">Loading matches...</div>
-  </div>
-</div>
+<main>
+
+<h2 id="title">⚽ Football Scores</h2>
+
+<div id="status">Loading scores...</div>
+
+<div id="scores"></div>
+
+</main>
 
 <footer>
-  GoLiveSports © 2026
-  <br> Your Home of Sports
+GoLiveSports © 2026<br>
+Your Home of Sports
 </footer>
 
 <script>
 
-const scores = document.getElementById("scores");
-const title = document.getElementById("title");
+const SPORTS = {
+ football: {
+   title: "⚽ Football Scores",
+   url: "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard"
+ },
+ basketball: {
+   title: "🏀 Basketball Scores",
+   url: "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
+ },
+ cricket: {
+   title: "🏏 Cricket Scores",
+   url: "https://site.api.espn.com/apis/site/v2/sports/cricket/icc/scoreboard"
+ },
+ tennis: {
+   title: "🎾 Tennis Scores",
+   url: "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard"
+ },
+ rugby: {
+   title: "🏉 Rugby Scores",
+   url: "https://site.api.espn.com/apis/site/v2/sports/rugby/union/scoreboard"
+ },
+ boxing: {
+   title: "🥊 Boxing Results",
+   url: null
+ }
+};
 
-async function loadFootball(button) {
+let currentSport = "football";
 
-  document.querySelectorAll("button").forEach(b =>
-    b.classList.remove("active")
-  );
+async function loadSport(sport, button) {
 
-  button.classList.add("active");
+ currentSport = sport;
 
-  title.textContent = "⚽ Football Scores";
+ document.querySelectorAll("button").forEach(b => {
+   b.classList.remove("active");
+ });
 
-  scores.innerHTML =
-    '<div class="loading">Loading football scores...</div>';
+ button.classList.add("active");
 
-  try {
+ document.getElementById("title").innerText =
+ SPORTS[sport].title;
 
-    const date = new Date().toISOString().slice(0,10)
-      .replaceAll("-","");
+ document.getElementById("scores").innerHTML = "";
 
-    const url =
-      "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=" + date;
+ document.getElementById("status").innerText =
+ "Loading scores...";
 
-    const response = await fetch(url);
-
-    if (!response.ok) throw new Error("Network error");
-
-    const data = await response.json();
-
-    scores.innerHTML = "";
-
-    if (!data.events || data.events.length === 0) {
-      scores.innerHTML =
-        '<div class="loading">No matches available right now.</div>';
-      return;
-    }
-
-    data.events.forEach(match => {
-
-      const competition = match.competitions[0];
-      const teams = competition.competitors;
-
-      const home = teams.find(t => t.homeAway === "home");
-      const away = teams.find(t => t.homeAway === "away");
-
-      const homeScore = home.score ?? "-";
-      const awayScore = away.score ?? "-";
-
-      const box = document.createElement("div");
-
-      box.className = "match";
-
-      box.innerHTML = `
-        <div class="teams">
-          ${home.team.displayName}
-          <br>VS<br>
-          ${away.team.displayName}
-        </div>
-
-        <div class="score">
-          ${homeScore} - ${awayScore}
-        </div>
-
-        <div class="status">
-          ${match.status.type.detail}
-        </div>
-      `;
-
-      scores.appendChild(box);
-
-    });
-
-  } catch (error) {
-
-    scores.innerHTML =
-      '<div class="error">Scores could not be loaded. Please try again.</div>';
-
-  }
+ await getScores(sport);
 }
 
-function showCategory(name, button) {
+async function getScores(sport) {
 
-  document.querySelectorAll("button").forEach(b =>
-    b.classList.remove("active")
-  );
+ const config = SPORTS[sport];
 
-  button.classList.add("active");
+ if (!config.url) {
+   document.getElementById("status").innerText =
+   "Boxing live results are not available from this data source yet.";
+   return;
+ }
 
-  title.textContent = name;
+ try {
 
-  scores.innerHTML =
-    '<div class="loading">' +
-    name +
-    ' scores are not connected yet.</div>';
+   const response = await fetch(config.url);
+
+   if (!response.ok) {
+     throw new Error("Score service unavailable");
+   }
+
+   const data = await response.json();
+
+   const events = data.events || [];
+
+   const container = document.getElementById("scores");
+
+   container.innerHTML = "";
+
+   if (events.length === 0) {
+
+     document.getElementById("status").innerText =
+     "No matches available right now.";
+
+     return;
+   }
+
+   document.getElementById("status").innerText =
+   "LIVE SCORES & RESULTS";
+
+   events.forEach(event => {
+
+     const competition =
+     event.competitions?.[0];
+
+     if (!competition) return;
+
+     const competitors =
+     competition.competitors || [];
+
+     const home = competitors.find(
+       team => team.homeAway === "home"
+     );
+
+     const away = competitors.find(
+       team => team.homeAway === "away"
+     );
+
+     const homeName =
+     home?.team?.displayName || "Team 1";
+
+     const awayName =
+     away?.team?.displayName || "Team 2";
+
+     const homeScore = home?.score ?? "-";
+
+     const awayScore = away?.score ?? "-";
+
+     const state =
+     competition.status?.type?.shortDetail ||
+     "Scheduled";
+
+     const card = document.createElement("div");
+
+     card.className = "match";
+
+     const league = document.createElement("p");
+     league.className = "league";
+     league.textContent =
+     event.season?.name || event.name || "Sports";
+
+     const teams = document.createElement("p");
+     teams.style.textAlign = "center";
+     teams.textContent = homeName + " vs " + awayName;
+
+     const score = document.createElement("p");
+     score.className = "score";
+     score.textContent =
+     homeScore + " - " + awayScore;
+
+     const status = document.createElement("p");
+     status.style.textAlign = "center";
+     status.style.color = "#00d8ff";
+     status.textContent = state;
+
+     card.appendChild(league);
+     card.appendChild(teams);
+     card.appendChild(score);
+     card.appendChild(status);
+
+     container.appendChild(card);
+
+   });
+
+   if (!container.children.length) {
+     document.getElementById("status").innerText =
+     "No match information available.";
+   }
+
+ } catch (error) {
+
+   document.getElementById("status").innerText =
+   "Unable to load scores. Please try again later.";
+
+   console.error(error);
+
+ }
 
 }
 
-loadFootball(document.querySelector("button"));
+loadSport("football", document.querySelector("button"));
+
+setInterval(() => {
+
+ getScores(currentSport);
+
+}, 60000);
 
 </script>
 
