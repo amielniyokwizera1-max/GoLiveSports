@@ -3,421 +3,397 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#ffcc00">
 <title>GoLiveSports</title>
+
 <style>
 :root {
---bg:#0b1220;
---panel:#172235;
---line:#30415b;
---text:#f4f7fb;
---muted:#a8b5c8;
---teal:#08aaa5;
---cyan:#24d4d0;
+ --yellow:#ffcc00;
+ --bg:#090909;
+ --panel:#1b1b1b;
 }
-* {box-sizing:border-box}
+* { box-sizing:border-box; }
+
 body {
-margin:0;
-background:var(--bg);
-color:var(--text);
-font-family:Arial,sans-serif;
-padding-bottom:90px;
+ margin:0;
+ background:var(--bg);
+ color:white;
+ font-family:Arial, sans-serif;
+ padding-bottom:82px;
 }
+
 header {
-position:sticky;
-top:0;
-z-index:5;
-background:#172235;
-padding:16px;
-border-bottom:1px solid var(--line);
+ background:var(--yellow);
+ color:black;
+ text-align:center;
+ padding:20px 12px;
+ font-size:32px;
+ font-weight:800;
 }
-.top {
-display:flex;
-align-items:center;
-justify-content:space-between;
+
+.top-actions {
+ display:flex;
+ gap:14px;
+ justify-content:center;
+ padding:28px 14px;
+ background:#171717;
 }
-.brand {font-size:24px;font-weight:bold}
-.brand span {color:var(--cyan)}
-button {cursor:pointer}
-.iconbtn {
-background:none;
-border:0;
-color:white;
-font-size:24px;
+
+button {
+ cursor:pointer;
+ font:inherit;
 }
-main {max-width:760px;margin:auto;padding:16px}
-.hero {
-background:linear-gradient(135deg,#087e85,#153c5a);
-border-radius:20px;
-padding:22px;
-margin-bottom:20px;
+
+.top-actions button {
+ background:var(--yellow);
+ border:0;
+ border-radius:22px;
+ padding:18px 28px;
+ font-size:24px;
+ font-weight:bold;
+ color:#090909;
 }
-.hero h1 {font-size:25px}
-.hero p {line-height:1.5}
-.quick {
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:10px;
+
+main {
+ max-width:900px;
+ margin:auto;
+ padding:22px 16px;
 }
-.quick button {
-padding:13px 5px;
-border-radius:12px;
-background:#0b2638;
-color:white;
-border:1px solid var(--cyan);
-font-weight:bold;
+
+h2 {
+ color:var(--yellow);
+ font-size:35px;
+ margin:22px 0;
 }
-.section {margin:22px 0}
-.sectionhead {
-display:flex;
-justify-content:space-between;
-margin-bottom:14px;
+
+.search {
+ width:100%;
+ padding:15px;
+ border-radius:14px;
+ border:1px solid #555;
+ background:#191919;
+ color:white;
+ font-size:17px;
+ margin:10px 0 20px;
 }
-h2 {font-size:20px}
-.cards {
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:11px;
+
+.grid {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:13px;
 }
+
 .card {
-background:var(--panel);
-border:1px solid var(--line);
-border-radius:15px;
-padding:13px;
+ background:var(--panel);
+ border:2px solid var(--yellow);
+ border-radius:22px;
+ padding:22px 16px;
+ text-align:center;
+ font-size:23px;
+ font-weight:bold;
+ min-height:95px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
 }
-.cardtop {
-display:flex;
-align-items:center;
-gap:9px;
-}
-.logo {
-font-size:25px;
-background:white;
-border-radius:50%;
-width:42px;
-height:42px;
-display:grid;
-place-items:center;
-}
-.card h3 {font-size:14px}
-.card p {font-size:12px;color:var(--muted)}
-.card a {
-display:block;
-text-align:center;
-background:#087e85;
-color:white;
-padding:11px;
-border-radius:9px;
-text-decoration:none;
-font-size:12px;
-font-weight:bold;
-margin-top:12px;
-}
+
 .event {
-background:var(--panel);
-padding:14px;
-border-radius:13px;
-margin-bottom:10px;
-display:flex;
-align-items:center;
-gap:12px;
+ background:#191919;
+ border-left:5px solid var(--yellow);
+ border-radius:14px;
+ padding:16px;
+ margin:12px 0;
 }
-.event strong {display:block}
-.event small {color:var(--muted)}
-.pills {
-display:flex;
-gap:8px;
-overflow-x:auto;
-margin-bottom:15px;
+
+.badge {
+ color:#ff4b4b;
+ font-weight:bold;
 }
-.pill {
-background:var(--panel);
-color:white;
-border:1px solid var(--line);
-border-radius:20px;
-padding:10px;
-white-space:nowrap;
+
+.small {
+ color:#bdbdbd;
+ font-size:14px;
+ margin-top:8px;
 }
-.pill.active {
-background:var(--teal);
+
+.hidden {
+ display:none;
 }
-.setting {
-background:var(--panel);
-padding:15px;
-border-radius:12px;
-margin-bottom:10px;
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:10px;
+
+.bottom-nav {
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ background:var(--yellow);
+ display:flex;
+ justify-content:space-around;
+ padding:15px 4px;
+ z-index:5;
 }
-.setting button {
-background:var(--teal);
-color:white;
-border:0;
-padding:10px;
-border-radius:8px;
+
+.bottom-nav button {
+ border:0;
+ background:transparent;
+ color:black;
+ font-weight:bold;
+ font-size:18px;
 }
-.note {
-font-size:12px;
-color:var(--muted);
-line-height:1.5;
+
+.panel {
+ background:#171717;
+ border-radius:16px;
+ padding:16px;
+ margin:14px 0;
 }
-.searchbox {display:none;margin-top:12px}
-.searchbox.show {display:block}
-.searchbox input {
-width:100%;
-padding:13px;
-border-radius:10px;
-background:#0b1220;
-color:white;
-border:1px solid var(--line);
+
+.panel button {
+ background:var(--yellow);
+ border:0;
+ border-radius:10px;
+ padding:10px 15px;
+ font-weight:bold;
 }
-nav {
-position:fixed;
-bottom:0;
-left:0;
-right:0;
-background:#172235;
-display:grid;
-grid-template-columns:repeat(5,1fr);
-padding:8px 2px;
-border-top:1px solid var(--line);
-}
-nav button {
-background:none;
-border:0;
-color:#b8c4d5;
-font-size:11px;
-font-weight:bold;
-padding:7px 1px;
-}
-nav button span {
-display:block;
-font-size:21px;
-margin-bottom:4px;
-}
-nav button.active {
-background:#087e85;
-border-radius:10px;
-color:white;
-}
-@media(min-width:600px) {
-.cards {grid-template-columns:repeat(3,1fr)}
+
+footer {
+ text-align:center;
+ color:#888;
+ padding:22px 10px;
+ font-size:13px;
 }
 </style>
 </head>
 
 <body>
 
-<header>
-<div class="top">
-<div class="brand">⚽ Go<span>Live</span>Sports</div>
-<div>
-<button class="iconbtn" onclick="toggleSearch()">🔎</button>
-<button class="iconbtn" onclick="showTab(currentTab)">🔄</button>
-</div>
-</div>
-<div class="searchbox" id="searchbox">
-<input id="search" placeholder="Search sports..." oninput="renderSearch()">
-</div>
-</header>
+<header>⚽ GoLiveSports</header>
 
-<main id="content"></main>
+<div class="top-actions">
+<button onclick="showSection('news')">📰 NEWS</button>
+<button onclick="showSection('live')">🔴 LIVE</button>
+</div>
 
-<nav>
-<button data-tab="live" class="active" onclick="showTab('live')">
-<span>📡</span>Live
+<main>
+
+<section id="home">
+
+<h2>🔥 Live Events</h2>
+
+<input id="search"
+class="search"
+type="search"
+placeholder="🔎 Search sports or events..."
+oninput="filterCards()">
+
+<div id="events">
+<div class="event">
+<strong>
+<span class="badge">● LIVE</span>
+Live events will appear here
+</strong>
+<div class="small">
+Check this section for available live event links.
+</div>
+</div>
+</div>
+
+<h2>📺 Categories</h2>
+
+<div class="grid" id="categories">
+
+<div class="card" data-search="football"
+onclick="openCategory('Football')">
+📺 Football
+</div>
+
+<div class="card" data-search="cricket"
+onclick="openCategory('Cricket')">
+📺 Cricket
+</div>
+
+<div class="card" data-search="basketball"
+onclick="openCategory('Basketball')">
+📺 Basketball
+</div>
+
+<div class="card" data-search="tennis"
+onclick="openCategory('Tennis')">
+📺 Tennis
+</div>
+
+<div class="card" data-search="boxing"
+onclick="openCategory('Boxing')">
+🥊 Boxing
+</div>
+
+<div class="card" data-search="rugby"
+onclick="openCategory('Rugby')">
+🏉 Rugby
+</div>
+
+</div>
+
+<h2>⭐ Highlights</h2>
+
+<div class="panel">
+Match highlights and sports videos will be added here.
+</div>
+
+</section>
+
+<section id="live" class="hidden">
+
+<h2>🔴 Live Sports</h2>
+
+<div class="panel">
+Live broadcasts will appear here when valid channel or event links are added.
+</div>
+
+</section>
+
+<section id="news" class="hidden">
+
+<h2>📰 Sports News</h2>
+
+<div class="panel">
+The latest sports news will be published here.
+</div>
+
+</section>
+
+<section id="sports" class="hidden">
+
+<h2>⚽ Sports Categories</h2>
+
+<div class="grid">
+
+<div class="card" onclick="openCategory('Football')">
+⚽ Football
+</div>
+
+<div class="card" onclick="openCategory('Cricket')">
+🏏 Cricket
+</div>
+
+<div class="card" onclick="openCategory('Basketball')">
+🏀 Basketball
+</div>
+
+<div class="card" onclick="openCategory('Tennis')">
+🎾 Tennis
+</div>
+
+<div class="card" onclick="openCategory('Boxing')">
+🥊 Boxing
+</div>
+
+<div class="card" onclick="openCategory('Rugby')">
+🏉 Rugby
+</div>
+
+</div>
+</section>
+
+<section id="settings" class="hidden">
+
+<h2>⚙️ Settings</h2>
+
+<div class="panel">
+🔔 Notifications
+<button onclick="notifyUser()">Enable</button>
+</div>
+
+<div class="panel">
+ℹ️ About GoLiveSports
+<div class="small">
+Your sports hub for events, categories, news and highlights.
+</div>
+</div>
+
+</section>
+
+<section id="category" class="hidden">
+
+<h2 id="categoryTitle">📺 Category</h2>
+
+<div class="panel">
+No channels have been added to this category yet.
+</div>
+
+<button onclick="showSection('home')">
+← Back to Home
 </button>
-<button data-tab="categories" onclick="showTab('categories')">
-<span>📺</span>Categories
+
+</section>
+
+</main>
+
+<footer>
+GoLiveSports • Sports bring us together
+</footer>
+
+<nav class="bottom-nav">
+
+<button onclick="showSection('live')">
+📡 Live
 </button>
-<button data-tab="sports" onclick="showTab('sports')">
-<span>⚽</span>Sports
+
+<button onclick="showSection('news')">
+📰 News
 </button>
-<button data-tab="highlights" onclick="showTab('highlights')">
-<span>🎬</span>Highlights
+
+<button onclick="showSection('sports')">
+⚽ Sports
 </button>
-<button data-tab="settings" onclick="showTab('settings')">
-<span>⚙️</span>Settings
+
+<button onclick="showSection('settings')">
+⚙️ Settings
 </button>
+
 </nav>
 
 <script>
 
-const official = [
-{name:"FIFA+",desc:"Official football videos and highlights",icon:"⚽",url:"https://www.plus.fifa.com/"},
-{name:"UEFA",desc:"European football competitions",icon:"🏆",url:"https://www.uefa.com/"},
-{name:"Premier League",desc:"Football news and fixtures",icon:"🦁",url:"https://www.premierleague.com/"},
-{name:"LaLiga",desc:"Spanish football news",icon:"🇪🇸",url:"https://www.laliga.com/"},
-{name:"ICC Cricket",desc:"Cricket news and updates",icon:"🏏",url:"https://www.icc-cricket.com/"},
-{name:"Formula 1",desc:"Motorsport news and races",icon:"🏎️",url:"https://www.formula1.com/"},
-{name:"World Boxing",desc:"Boxing news and events",icon:"🥊",url:"https://worldboxing.org/"},
-{name:"Olympics",desc:"Olympic sports",icon:"🥇",url:"https://olympics.com/"},
-{name:"FIBA",desc:"Basketball competitions",icon:"🏀",url:"https://www.fiba.basketball/"},
-{name:"World Rugby",desc:"Rugby news",icon:"🏉",url:"https://www.world.rugby/"}
-];
+function showSection(name) {
 
-let currentTab="live";
+document.querySelectorAll('main section')
+.forEach(s => s.classList.add('hidden'));
 
-function card(item) {
-return `
-<div class="card">
-<div class="cardtop">
-<div class="logo">${item.icon}</div>
-<div>
-<h3>${item.name}</h3>
-<p>${item.desc}</p>
-</div>
-</div>
-<a href="${item.url}" target="_blank" rel="noopener">OPEN OFFICIAL SITE ↗</a>
-</div>`;
+const target = document.getElementById(name);
+
+if(target) {
+target.classList.remove('hidden');
 }
 
-function showTab(tab) {
-currentTab=tab;
-
-document.querySelectorAll("nav button").forEach(b=>{
-b.classList.toggle("active",b.dataset.tab===tab);
+window.scrollTo({
+top:0,
+behavior:'smooth'
 });
 
-let c=document.getElementById("content");
-
-if(tab==="live") {
-c.innerHTML=`
-<section class="hero">
-<h1>📡 Welcome to GoLiveSports</h1>
-<p>Your sports destination! Discover football, cricket, basketball, boxing and more.</p>
-<div class="quick">
-<button onclick="showTab('sports')">⚽ Explore Sports</button>
-<button onclick="showTab('categories')">📺 Categories</button>
-</div>
-</section>
-
-<section class="section">
-<h2>🔥 Live & Upcoming Events</h2>
-<div class="event">⚽ <div><strong>Football</strong><small>Fixtures and match updates</small></div></div>
-<div class="event">🏏 <div><strong>Cricket</strong><small>Scores and tournaments</small></div></div>
-<div class="event">🏀 <div><strong>Basketball</strong><small>Competition updates</small></div></div>
-<div class="event">🥊 <div><strong>Boxing</strong><small>Boxing events</small></div></div>
-</section>
-
-<section class="section">
-<h2>⭐ Official Sports Sources</h2>
-<div class="cards">${official.slice(0,4).map(card).join("")}</div>
-</section>`;
 }
 
-if(tab==="categories") {
-c.innerHTML=`
-<section class="section">
-<h2>📺 Sports Categories</h2>
-<div class="pills">
-<button class="pill active" onclick="filterCards('all',this)">All</button>
-<button class="pill" onclick="filterCards('football',this)">⚽ Football</button>
-<button class="pill" onclick="filterCards('cricket',this)">🏏 Cricket</button>
-<button class="pill" onclick="filterCards('motorsport',this)">🏎️ Motorsport</button>
-<button class="pill" onclick="filterCards('other',this)">Other</button>
-</div>
-<div class="cards" id="categoryCards">
-${official.map(card).join("")}
-</div>
-</section>`;
+function openCategory(name) {
+
+document.getElementById('categoryTitle')
+.textContent = '📺 ' + name;
+
+showSection('category');
+
 }
 
-if(tab==="sports") {
-c.innerHTML=`
-<section class="section">
-<h2>⚽ All Sports</h2>
-<div class="cards">${official.map(card).join("")}</div>
-</section>`;
-}
+function filterCards() {
 
-if(tab==="highlights") {
-c.innerHTML=`
-<section class="section">
-<h2>🎬 Sports Highlights</h2>
-<div class="cards">
-${official.slice(0,6).map(card).join("")}
-</div>
-<p class="note">Watch available highlights through official sports websites.</p>
-</section>`;
-}
+const q = document.getElementById('search')
+.value.toLowerCase();
 
-if(tab==="settings") {
-c.innerHTML=`
-<section class="section">
-<h2>⚙️ Settings</h2>
+document.querySelectorAll('#categories .card')
+.forEach(card => {
 
-<div class="setting">
-<div>
-<strong>🔔 Notifications</strong>
-<p class="note">Enable browser notifications.</p>
-</div>
-<button onclick="notifyUser()">Enable</button>
-</div>
+card.style.display =
+card.dataset.search.includes(q) ? 'flex' : 'none';
 
-<div class="setting">
-<div>
-<strong>🔄 Refresh App</strong>
-<p class="note">Reload application.</p>
-</div>
-<button onclick="location.reload()">Refresh</button>
-</div>
-
-<div class="setting">
-<div>
-<strong>ℹ️ About</strong>
-<p class="note">GoLiveSports - Your sports destination.</p>
-</div>
-</div>
-</section>`;
-}
-}
-
-function filterCards(type,btn) {
-document.querySelectorAll(".pill").forEach(p=>p.classList.remove("active"));
-btn.classList.add("active");
-
-let items=official;
-
-if(type==="football") items=official.filter(x=>["FIFA+","UEFA","Premier League","LaLiga"].includes(x.name));
-if(type==="cricket") items=official.filter(x=>x.name==="ICC Cricket");
-if(type==="motorsport") items=official.filter(x=>x.name==="Formula 1");
-if(type==="other") items=official.filter(x=>!["FIFA+","UEFA","Premier League","LaLiga","ICC Cricket","Formula 1"].includes(x.name));
-
-document.getElementById("categoryCards").innerHTML=items.map(card).join("");
-}
-
-function toggleSearch() {
-document.getElementById("searchbox").classList.toggle("show");
-}
-
-function renderSearch() {
-let q=document.getElementById("search").value.toLowerCase();
-let items=official.filter(x=>(x.name+" "+x.desc).toLowerCase().includes(q));
-
-document.getElementById("content").innerHTML=`
-<section class="section">
-<h2>🔎 Search Results</h2>
-<div class="cards">${items.map(card).join("")}</div>
-</section>`;
-}
-
-function notifyUser() {
-if(!("Notification" in window)) {
-alert("Notifications are not supported.");
-return;
-}
-Notification.requestPermission().then(p=>{
-if(p==="granted") {
-new Notification("GoLiveSports",{body:"Notifications enabled!"});
-}
 });
+
 }
 
-showTab("live");
-
-</script>
-</body>
-</html>
+async
