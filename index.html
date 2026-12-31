@@ -682,7 +682,91 @@ function searchMatches() {
 // BOTTOM NAVIGATION
 // ==================================
 
+// ==================================
+// GO LIVE SPORTS NAVIGATION FIX
+// ==================================
+
 function showSection(section, button) {
+
+  // Remove active from navigation buttons
+  document.querySelectorAll(".nav").forEach(nav => {
+    nav.classList.remove("active");
+  });
+
+  // Activate clicked button
+  if (button) {
+    button.classList.add("active");
+  }
+
+  // Select correct section
+  let target = null;
+// ==================================
+// GO LIVE SPORTS NAVIGATION FIX
+// ==================================
+
+function showSection(section, button) {
+
+  // Remove active from navigation buttons
+  document.querySelectorAll(".nav").forEach(nav => {
+    nav.classList.remove("active");
+  });
+
+  // Activate clicked button
+  if (button) {
+    button.classList.add("active");
+  }
+
+  // Select correct section
+  let target = null;
+
+  if (section === "channels") {
+    target = document.getElementById("channels");
+  }
+
+  else if (section === "categories") {
+    target = document.querySelector(".categories");
+  }
+
+  else {
+    target = document.getElementById("matches");
+  }
+
+  // Display selected section
+  if (target) {
+    target.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+}
+
+// ==================================
+// END NAVIGATION FIX
+// ==================================
+  if (section === "channels") {
+    target = document.getElementById("channels");
+  }
+
+  else if (section === "categories") {
+    target = document.querySelector(".categories");
+  }
+
+  else {
+    target = document.getElementById("matches");
+  }
+
+  // Display selected section
+  if (target) {
+    target.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+}
+
+// ==================================
+// END NAVIGATION FIX
+// ==================================
 
   document.querySelectorAll(".nav").forEach(n => {
     n.classList.remove("active");
