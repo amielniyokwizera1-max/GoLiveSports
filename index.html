@@ -3,109 +3,110 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>GoLiveSports</title>
 
 <style>
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 body {
-    margin: 0;
-    background: #080808;
-    color: white;
-    font-family: Arial, sans-serif;
+  margin: 0;
+  background: #08111f;
+  color: white;
+  font-family: Arial, sans-serif;
 }
 
 header {
-    text-align: center;
-    padding: 25px 10px;
-    background: #151515;
-    border-bottom: 3px solid #ffd000;
+  background: #101e32;
+  padding: 20px;
+  text-align: center;
+  border-bottom: 2px solid #00d9ff;
 }
 
 header h1 {
-    color: #ffd000;
-    font-size: 32px;
+  color: #00d9ff;
+  margin: 0;
 }
 
-.container {
-    padding: 20px;
-}
-
-.search {
-    width: 100%;
-    padding: 17px;
-    border-radius: 15px;
-    background: #191919;
-    border: 2px solid #444;
-    color: white;
-    font-size: 17px;
-    margin-bottom: 25px;
-}
-
-.live {
-    background: #191919;
-    border-left: 7px solid #ffd000;
-    padding: 20px;
-    border-radius: 20px;
-    margin-bottom: 35px;
-}
-
-.live h2 {
-    color: #ff4050;
-}
-
-.button {
-    display: inline-block;
-    background: #ffd000;
-    color: black;
-    padding: 15px 22px;
-    border-radius: 12px;
-    font-weight: bold;
-    text-decoration: none;
-}
-
-.title {
-    color: #ffd000;
-    font-size: 30px;
+header p {
+  color: #aaa;
 }
 
 .categories {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px;
 }
 
-.category {
-    min-height: 140px;
-    background: #1b1b1b;
-    border: 3px solid #ffd000;
-    border-radius: 25px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    color: white;
-    text-decoration: none;
-    font-size: 23px;
-    font-weight: bold;
+button {
+  background: #172a43;
+  color: white;
+  border: 1px solid #00bfff;
+  padding: 12px 17px;
+  border-radius: 8px;
+  cursor: pointer;
 }
 
-.category:active {
-    background: #ffd000;
-    color: black;
+button.active {
+  background: #00a9d6;
+  color: white;
 }
 
-.category:hover {
-    background: #292929;
+.container {
+  padding: 15px;
+  max-width: 850px;
+  margin: auto;
+}
+
+h2 {
+  color: #00d9ff;
+}
+
+.match {
+  background: #14243a;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  border-left: 4px solid #00d9ff;
+}
+
+.teams {
+  font-size: 16px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.score {
+  color: #00e5ff;
+  font-size: 23px;
+  text-align: center;
+  margin: 10px;
+}
+
+.status {
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+}
+
+.loading {
+  text-align: center;
+  padding: 25px;
+  color: #00d9ff;
+}
+
+.error {
+  color: #ff7777;
+  text-align: center;
 }
 
 footer {
-    text-align: center;
-    padding: 30px;
-    color: #aaa;
+  text-align: center;
+  padding: 25px;
+  color: #888;
 }
 </style>
 </head>
@@ -113,104 +114,132 @@ footer {
 <body>
 
 <header>
-    <h1>📺 GoLiveSports</h1>
-    <p>LIVE SPORTS SCORES & EVENTS</p>
+  <h1>⚽ GoLiveSports</h1>
+  <p>LIVE SCORES • SPORTS • RESULTS</p>
 </header>
 
-<div class="container">
-
-<input
-    type="search"
-    id="search"
-    class="search"
-    placeholder="🔎 Search sports or events..."
->
-
-<div class="live">
-    <h2>🔴 LIVE EVENTS</h2>
-    <p>Follow live sports scores and events.</p>
-
-    <a class="button"
-       href="https://www.flashscore.com/live-scores/"
-       target="_blank">
-       OPEN LIVE SCORES
-    </a>
-</div>
-
-<h2 class="title">📺 Categories</h2>
-
 <div class="categories">
-
-<a class="category"
-   data-name="football"
-   href="https://www.flashscore.com/football/"
-   target="_blank">
-   ⚽ Football
-</a>
-
-<a class="category"
-   data-name="cricket"
-   href="https://www.flashscore.com/cricket/"
-   target="_blank">
-   🏏 Cricket
-</a>
-
-<a class="category"
-   data-name="basketball"
-   href="https://www.flashscore.com/basketball/"
-   target="_blank">
-   🏀 Basketball
-</a>
-
-<a class="category"
-   data-name="tennis"
-   href="https://www.flashscore.com/tennis/"
-   target="_blank">
-   🎾 Tennis
-</a>
-
-<a class="category"
-   data-name="boxing"
-   href="https://www.flashscore.com/boxing/"
-   target="_blank">
-   🥊 Boxing
-</a>
-
-<a class="category"
-   data-name="rugby"
-   href="https://www.flashscore.com/rugby-union/"
-   target="_blank">
-   🏉 Rugby
-</a>
-
+  <button class="active" onclick="loadFootball(this)">⚽ Football</button>
+  <button onclick="showCategory('Basketball',this)">🏀 Basketball</button>
+  <button onclick="showCategory('Cricket',this)">🏏 Cricket</button>
+  <button onclick="showCategory('Tennis',this)">🎾 Tennis</button>
+  <button onclick="showCategory('Boxing',this)">🥊 Boxing</button>
+  <button onclick="showCategory('Rugby',this)">🏉 Rugby</button>
 </div>
+
+<div class="container">
+  <h2 id="title">⚽ Football Scores</h2>
+  <div id="scores">
+    <div class="loading">Loading matches...</div>
+  </div>
 </div>
 
 <footer>
-    <p>© 2026 GoLiveSports</p>
-    <p>ALL SPORTS IN ONE PLACE 🔥</p>
+  GoLiveSports © 2026
+  <br> Your Home of Sports
 </footer>
 
 <script>
 
-const search = document.getElementById("search");
+const scores = document.getElementById("scores");
+const title = document.getElementById("title");
 
-const categories = document.querySelectorAll(".category");
+async function loadFootball(button) {
 
-search.addEventListener("input", function() {
+  document.querySelectorAll("button").forEach(b =>
+    b.classList.remove("active")
+  );
 
-    const value = this.value.toLowerCase();
+  button.classList.add("active");
 
-    categories.forEach(function(item) {
+  title.textContent = "⚽ Football Scores";
 
-        const name = item.dataset.name;
+  scores.innerHTML =
+    '<div class="loading">Loading football scores...</div>';
 
-        item.style.display =
-            name.includes(value) ? "flex" : "none";
+  try {
+
+    const date = new Date().toISOString().slice(0,10)
+      .replaceAll("-","");
+
+    const url =
+      "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=" + date;
+
+    const response = await fetch(url);
+
+    if (!response.ok) throw new Error("Network error");
+
+    const data = await response.json();
+
+    scores.innerHTML = "";
+
+    if (!data.events || data.events.length === 0) {
+      scores.innerHTML =
+        '<div class="loading">No matches available right now.</div>';
+      return;
+    }
+
+    data.events.forEach(match => {
+
+      const competition = match.competitions[0];
+      const teams = competition.competitors;
+
+      const home = teams.find(t => t.homeAway === "home");
+      const away = teams.find(t => t.homeAway === "away");
+
+      const homeScore = home.score ?? "-";
+      const awayScore = away.score ?? "-";
+
+      const box = document.createElement("div");
+
+      box.className = "match";
+
+      box.innerHTML = `
+        <div class="teams">
+          ${home.team.displayName}
+          <br>VS<br>
+          ${away.team.displayName}
+        </div>
+
+        <div class="score">
+          ${homeScore} - ${awayScore}
+        </div>
+
+        <div class="status">
+          ${match.status.type.detail}
+        </div>
+      `;
+
+      scores.appendChild(box);
 
     });
 
-});
+  } catch (error) {
+
+    scores.innerHTML =
+      '<div class="error">Scores could not be loaded. Please try again.</div>';
+
+  }
+}
+
+function showCategory(name, button) {
+
+  document.querySelectorAll("button").forEach(b =>
+    b.classList.remove("active")
+  );
+
+  button.classList.add("active");
+
+  title.textContent = name;
+
+  scores.innerHTML =
+    '<div class="loading">' +
+    name +
+    ' scores are not connected yet.</div>';
+
+}
+
+loadFootball(document.querySelector("button"));
 
 </script>
 
