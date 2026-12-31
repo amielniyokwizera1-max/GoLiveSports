@@ -3,144 +3,159 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090909">
+
 <title>GoLiveSports</title>
 
 <style>
 :root {
-  --yellow: #ffcc00;
-  --bg: #090909;
-  --panel: #1b1b1b;
+--yellow:#ffcc00;
+--bg:#090909;
+--panel:#1b1b1b;
 }
 
 * {
-  box-sizing: border-box;
+box-sizing:border-box;
 }
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: white;
-  font-family: Arial, sans-serif;
-  padding-bottom: 85px;
+margin:0;
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:white;
+padding-bottom:85px;
 }
 
 header {
-  background: #111;
-  padding: 20px;
-  text-align: center;
-  border-bottom: 2px solid var(--yellow);
+background:#111;
+padding:20px;
+text-align:center;
+border-bottom:2px solid var(--yellow);
 }
 
 header h1 {
-  color: var(--yellow);
-  margin: 5px;
-  font-size: 28px;
+color:var(--yellow);
+margin:0;
+font-size:30px;
 }
 
 header p {
-  color: #aaa;
+color:#aaa;
 }
 
-section {
-  padding: 20px;
+main {
+padding:20px;
+}
+
+.page {
+display:none;
+}
+
+.page.active {
+display:block;
 }
 
 h2 {
-  color: var(--yellow);
-  font-size: 25px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.card {
-  background: var(--panel);
-  border: 2px solid var(--yellow);
-  border-radius: 18px;
-  padding: 20px 8px;
-  text-align: center;
-  color: white;
-  text-decoration: none;
-  font-size: 17px;
-  font-weight: bold;
-  min-height: 95px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.card:active {
-  background: #333;
-}
-
-.card span {
-  font-size: 30px;
+color:var(--yellow);
+font-size:27px;
 }
 
 .panel {
-  background: var(--panel);
-  padding: 20px;
-  border-radius: 18px;
-  margin-bottom: 15px;
+background:var(--panel);
+padding:20px;
+border-radius:18px;
+margin-bottom:20px;
+}
+
+.live {
+border-left:6px solid var(--yellow);
+}
+
+.search {
+width:100%;
+padding:17px;
+border-radius:12px;
+background:#222;
+border:1px solid #555;
+color:white;
+font-size:17px;
+margin-bottom:20px;
+}
+
+.grid {
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+
+.card {
+background:var(--panel);
+border:2px solid var(--yellow);
+border-radius:20px;
+padding:25px 8px;
+text-align:center;
+font-size:19px;
+font-weight:bold;
+color:white;
+cursor:pointer;
+}
+
+.card:active {
+background:#333;
 }
 
 .channel {
-  display: block;
-  background: #222;
-  color: white;
-  text-decoration: none;
-  border: 1px solid #444;
-  padding: 16px;
-  margin: 10px 0;
-  border-radius: 12px;
-  font-weight: bold;
+display:block;
+background:#222;
+color:white;
+padding:17px;
+margin:12px 0;
+border-radius:12px;
+text-decoration:none;
+border-left:4px solid var(--yellow);
 }
 
-.channel:active {
-  border-color: var(--yellow);
+.channel:hover {
+background:#333;
 }
 
 button {
-  background: var(--yellow);
-  border: none;
-  padding: 12px 18px;
-  border-radius: 10px;
-  font-weight: bold;
-  cursor: pointer;
+cursor:pointer;
 }
 
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  background: var(--yellow);
-  display: flex;
-  justify-content: space-around;
-  padding: 15px 2px;
-  z-index: 10;
+.back {
+background:var(--yellow);
+color:black;
+border:0;
+padding:12px 20px;
+border-radius:10px;
+font-weight:bold;
+margin-bottom:20px;
 }
 
-.bottom-nav button {
-  background: transparent;
-  font-size: 14px;
-  padding: 5px;
+nav {
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+background:var(--yellow);
+display:flex;
+justify-content:space-around;
+padding:15px 3px;
+z-index:10;
 }
 
-.hidden {
-  display: none;
+nav button {
+border:0;
+background:none;
+color:black;
+font-size:13px;
+font-weight:bold;
 }
 
 footer {
-  text-align: center;
-  color: #888;
-  padding: 30px 10px;
+text-align:center;
+color:#888;
+padding:30px 10px;
 }
 </style>
 </head>
@@ -148,72 +163,92 @@ footer {
 <body>
 
 <header>
-  <h1>📺 GoLiveSports</h1>
-  <p>Your World of Sports in One Place 🌍</p>
+<h1>📺 GoLiveSports</h1>
+<p>Sports bring us together 🌍</p>
 </header>
 
 <main>
 
-<div id="home">
+<!-- HOME -->
 
-<section>
+<section id="home" class="page active">
+
 <h2>🔥 Welcome to GoLiveSports</h2>
-<div class="panel">
-  <h3>⚽ Sports Entertainment</h3>
-  <p>Discover sports channels, match scores, news and competitions.</p>
-</div>
-</section>
 
-<section>
-<h2>📊 Football Scores</h2>
-<div class="panel">
-  <p>Follow live scores and football results around the world.</p>
-  <a class="channel"
-     href="https://www.flashscore.mobi/"
-     target="_blank">
-     ⚽ OPEN LIVE FOOTBALL SCORES →
-  </a>
-</div>
-</section>
+<input
+class="search"
+id="search"
+placeholder="🔎 Search sports or channels..."
+oninput="searchSports()">
 
-<section>
-<h2>📺 Sports Categories</h2>
+<div class="panel live">
+<h3>🔴 LIVE EVENTS</h3>
+<p>Discover sports events and official broadcasting platforms.</p>
+</div>
+
+<h2>📺 Categories</h2>
 
 <div class="grid">
 
-<a class="card" href="https://www.fifa.com/">
-<span>⚽</span>Football</a>
+<button class="card" onclick="openCategory('Football')">
+⚽ Football
+</button>
 
-<a class="card" href="https://www.icc-cricket.com/">
-<span>🏏</span>Cricket</a>
+<button class="card" onclick="openCategory('Cricket')">
+🏏 Cricket
+</button>
 
-<a class="card" href="https://www.nba.com/">
-<span>🏀</span>Basketball</a>
+<button class="card" onclick="openCategory('Basketball')">
+🏀 Basketball
+</button>
 
-<a class="card" href="https://www.atptour.com/">
-<span>🎾</span>Tennis</a>
+<button class="card" onclick="openCategory('Tennis')">
+🎾 Tennis
+</button>
 
-<a class="card" href="https://www.worldboxing.org/">
-<span>🥊</span>Boxing</a>
+<button class="card" onclick="openCategory('Boxing')">
+🥊 Boxing
+</button>
 
-<a class="card" href="https://www.world.rugby/">
-<span>🏉</span>Rugby</a>
+<button class="card" onclick="openCategory('Rugby')">
+🏉 Rugby
+</button>
 
 </div>
-</section>
 
-<section>
 <h2>⭐ Highlights</h2>
+
 <div class="panel">
-<p>Match highlights and sports videos will be added here.</p>
+Match highlights and sports videos will appear here.
 </div>
+
 </section>
 
-</div>
 
-<div id="live" class="hidden">
-<section>
-<h2>📡 Live Sports</h2>
+<!-- CATEGORY -->
+
+<section id="category" class="page">
+
+<button class="back" onclick="showPage('home')">
+← Back
+</button>
+
+<h2 id="categoryTitle">📺 Channels</h2>
+
+<div id="categoryLinks"></div>
+
+</section>
+
+
+<!-- LIVE -->
+
+<section id="live" class="page">
+
+<h2>🔴 Live Sports</h2>
+
+<div class="panel">
+Discover official sports broadcasting platforms.
+</div>
 
 <a class="channel" href="https://www.plus.fifa.com/" target="_blank">
 📺 FIFA+
@@ -227,109 +262,214 @@ footer {
 📺 Sky Sports
 </a>
 
-<a class="channel" href="https://www.nba.com/" target="_blank">
-🏀 NBA
-</a>
-
-<a class="channel" href="https://www.icc-cricket.com/" target="_blank">
-🏏 ICC Cricket
+<a class="channel" href="https://www.dazn.com/" target="_blank">
+📺 DAZN
 </a>
 
 </section>
-</div>
 
-<div id="news" class="hidden">
-<section>
+
+<!-- NEWS -->
+
+<section id="news" class="page">
+
 <h2>📰 Sports News</h2>
 
-<a class="channel" href="https://www.espn.com/soccer/" target="_blank">
-⚽ Football News
+<a class="channel"
+href="https://www.espn.com/soccer/"
+target="_blank">
+⚽ Football News - ESPN
 </a>
 
-<a class="channel" href="https://www.skysports.com/football" target="_blank">
-🏆 Sky Sports Football
+<a class="channel"
+href="https://www.bbc.com/sport"
+target="_blank">
+🌍 BBC Sport
 </a>
 
-<a class="channel" href="https://www.fifa.com/news" target="_blank">
-🌍 FIFA News
+<a class="channel"
+href="https://www.skysports.com/"
+target="_blank">
+📺 Sky Sports News
 </a>
 
-</section>
-</div>
-
-<div id="sports" class="hidden">
-<section>
-<h2>⚽ Match Results</h2>
-
-<a class="channel" href="https://www.flashscore.mobi/" target="_blank">
-📊 All Live Scores
-</a>
-
-<a class="channel" href="https://www.espn.com/soccer/scoreboard" target="_blank">
-⚽ Football Results
+<a class="channel"
+href="https://www.fifa.com/"
+target="_blank">
+🏆 FIFA News
 </a>
 
 </section>
+
+
+<!-- SCORES -->
+
+<section id="scores" class="page">
+
+<h2>📊 Live Scores</h2>
+
+<div class="panel">
+<p>Follow match results and live scores.</p>
+
+<a class="channel"
+href="https://www.flashscore.mobi/"
+target="_blank">
+⚽ Football Live Scores
+</a>
+
+<a class="channel"
+href="https://www.espn.com/scores/"
+target="_blank">
+🏆 All Sports Scores
+</a>
+
 </div>
 
-<div id="settings" class="hidden">
-<section>
+</section>
+
+
+<!-- SETTINGS -->
+
+<section id="settings" class="page">
+
 <h2>⚙️ Settings</h2>
 
 <div class="panel">
 <h3>📺 GoLiveSports</h3>
 <p>Version 2.0</p>
-<p>Your World of Sports in One Place.</p>
-</div>
-
-<div class="panel">
-<h3>🌍 About Us</h3>
-<p>GoLiveSports brings sports information, scores and official sports destinations together.</p>
+<p>Sports bring us together.</p>
 </div>
 
 </section>
-</div>
 
 </main>
 
 <footer>
-GoLiveSports • Sports bring us together 🌍
+GoLiveSports © 2026
 </footer>
 
-<nav class="bottom-nav">
 
-<button onclick="showSection('home')">🏠 Home</button>
+<nav>
 
-<button onclick="showSection('live')">📡 Live</button>
+<button onclick="showPage('home')">
+🏠 Home
+</button>
 
-<button onclick="showSection('news')">📰 News</button>
+<button onclick="showPage('live')">
+📡 Live
+</button>
 
-<button onclick="showSection('sports')">⚽ Sports</button>
+<button onclick="showPage('news')">
+📰 News
+</button>
 
-<button onclick="showSection('settings')">⚙️ Settings</button>
+<button onclick="showPage('scores')">
+📊 Scores
+</button>
+
+<button onclick="showPage('settings')">
+⚙️ Settings
+</button>
 
 </nav>
 
+
 <script>
-function showSection(name) {
 
-const sections = [
-'home',
-'live',
-'news',
-'sports',
-'settings'
-];
+const sports = {
 
-sections.forEach(function(section) {
-document.getElementById(section).classList.add('hidden');
+Football: [
+["FIFA+", "https://www.plus.fifa.com/"],
+["ESPN Football", "https://www.espn.com/soccer/"],
+["Sky Sports Football", "https://www.skysports.com/football"],
+["UEFA", "https://www.uefa.com/"]
+],
+
+Cricket: [
+["ICC Cricket", "https://www.icc-cricket.com/"],
+["ESPN Cricket", "https://www.espn.com/cricket/"]
+],
+
+Basketball: [
+["NBA", "https://www.nba.com/"],
+["ESPN Basketball", "https://www.espn.com/nba/"]
+],
+
+Tennis: [
+["ATP Tour", "https://www.atptour.com/"],
+["WTA Tennis", "https://www.wtatennis.com/"]
+],
+
+Boxing: [
+["World Boxing", "https://worldboxing.org/"],
+["ESPN Boxing", "https://www.espn.com/boxing/"]
+],
+
+Rugby: [
+["World Rugby", "https://www.world.rugby/"]
+]
+
+};
+
+
+function showPage(id) {
+
+document.querySelectorAll(".page").forEach(page => {
+page.classList.remove("active");
 });
 
-document.getElementById(name).classList.remove('hidden');
+document.getElementById(id).classList.add("active");
 
-window.scrollTo(0, 0);
+window.scrollTo(0,0);
 
 }
+
+
+function openCategory(name) {
+
+document.getElementById("categoryTitle").textContent =
+"📺 " + name + " Channels";
+
+const box = document.getElementById("categoryLinks");
+
+box.innerHTML = "";
+
+sports[name].forEach(channel => {
+
+const link = document.createElement("a");
+
+link.className = "channel";
+
+link.href = channel[1];
+
+link.target = "_blank";
+
+link.textContent = "📺 " + channel[0] + " →";
+
+box.appendChild(link);
+
+});
+
+showPage("category");
+
+}
+
+
+function searchSports() {
+
+const input = document.getElementById("search")
+.value.toLowerCase();
+
+document.querySelectorAll(".card").forEach(card => {
+
+card.style.display =
+card.textContent.toLowerCase().includes(input)
+? "block" : "none";
+
+});
+
+}
+
 </script>
 
 </body>
