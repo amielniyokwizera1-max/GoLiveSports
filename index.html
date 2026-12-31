@@ -446,3 +446,289 @@ setInterval(getScores, 60000);
 
 </body>
 </html>
+<style>
+#channelsManager {
+  padding: 20px;
+  color: white;
+}
+
+.channel-card {
+  background: #14263b;
+  border: 1px solid #00bce8;
+  border-radius: 13px;
+  padding: 15px;
+  margin: 12px 0;
+}
+
+.channel-card button {
+  margin: 5px;
+}
+
+.channel-form input,
+.channel-form select {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #00bce8;
+  background: #14263b;
+  color: white;
+}
+
+#channelVideo {
+  width: 100%;
+  background: black;
+  border-radius: 12px;
+}
+</style>
+
+<section id="channelsManager">
+
+<h2>📺 LIVE TV CHANNELS</h2>
+
+<div class="channel-form">
+
+<h3>➕ Add Sports Channel</h3>
+
+<input id="channelName"
+placeholder="Channel name">
+
+<select id="channelCategory">
+<option>Football</option>
+<option>Basketball</option>
+<option>Cricket</option>
+<option>Tennis</option>
+<option>Boxing</option>
+<option>Rugby</option>
+</select>
+
+<input id="channelURL"
+placeholder="Authorized video stream URL">
+
+<button onclick="addSportsChannel()">
+➕ ADD CHANNEL
+</button>
+
+</div>
+
+<h3>📡 AVAILABLE CHANNELS</h3>
+
+<div id="sportsChannelList"></div>
+
+<div id="sportsChannelPlayer"
+style="display:none">
+
+<h3 id="sportsChannelTitle"></h3>
+
+<video id="channelVideo"
+controls
+playsinline></video>
+
+<br><br>
+
+<button onclick="closeSportsChannel()">
+✖ CLOSE PLAYER
+</button>
+
+</div>
+
+</section>
+
+<script>
+
+let sportsChannels = JSON.parse(
+localStorage.getItem("golive_channels") || "[]"
+);
+
+function saveSportsChannels() {
+
+localStorage.setItem(
+"golive_channels",
+JSON.stringify(sportsChannels)
+);
+
+}
+
+function addSportsChannel() {
+
+const name = document.getElementById(
+"channelName"
+).value.trim();
+
+const category = document.getElementById(
+"channelCategory"
+).value;
+
+const url = document.getElementById(
+"channelURL"
+).value.trim();
+
+if (!name || !url) {
+alert("Please enter channel name and stream URL.");
+return;
+}
+
+try {
+const parsed = new URL(url);
+
+if (!["http:", "https:"].includes(parsed.protocol)) {
+throw new Error("Invalid URL");
+}
+
+} catch {
+alert("Please enter a valid video URL.");
+return;
+}
+
+sportsChannels.push({
+name: name,
+category: category,
+url: url
+});
+
+saveSportsChannels();
+
+document.getElementById("channelName").value = "";
+document.getElementById("channelURL").value = "";
+
+showSportsChannels();
+
+}
+
+function showSportsChannels() {
+
+const list = document.getElementById(
+"sportsChannelList"
+);
+
+list.innerHTML = "";
+
+if (sportsChannels.length === 0) {
+
+list.textContent = "No channels added yet.";
+
+return;
+
+}
+
+sportsChannels.forEach((channel, index) => {
+
+const card = document.createElement("div");
+
+card.className = "channel-card";
+
+const title = document.createElement("h3");
+title.textContent = "📺 " + channel.name;
+
+const category = document.createElement("p");
+category.textContent = channel.category;
+
+const watch = document.createElement("button");
+watch.textContent = "▶ WATCH LIVE";
+
+watch.onclick = () => playSportsChannel(index);
+
+const remove = document.createElement("button");
+remove.textContent = "🗑 REMOVE";
+
+remove.onclick = () => {
+
+if (confirm("Remove this channel?")) {
+
+sportsChannels.splice(index, 1);
+
+saveSportsChannels();
+
+showSportsChannels();
+
+}
+
+};
+
+card.append(title, category, watch, remove);
+
+list.appendChild(card);
+
+});
+
+}
+
+function playSportsChannel(index) {
+
+const channel = sportsChannels[index];
+
+const video = document.getElementById(
+"channelVideo"
+);
+
+document.getElementById(
+"sportsChannelTitle"
+).textContent = channel.name;
+
+document.getElementById(
+"sportsChannelPlayer"
+).style.display = "block";
+
+if (window.channelHls) {
+window.channelHls.destroy();
+window.channelHls = null;
+}
+
+if (
+channel.url.includes(".m3u8") &&
+window.Hls &&
+Hls.isSupported()
+) {
+
+const hls = new Hls();
+
+window.channelHls = hls;
+
+hls.loadSource(channel.url);
+
+hls.attachMedia(video);
+
+hls.on(Hls.Events.MANIFEST_PARSED, () => {
+video.play().catch(() => {});
+});
+
+} else {
+
+video.src = channel.url;
+
+video.play().catch(() => {});
+
+}
+
+document.getElementById(
+"sportsChannelPlayer"
+).scrollIntoView({behavior: "smooth"});
+
+}
+
+function closeSportsChannel() {
+
+const video = document.getElementById(
+"channelVideo"
+);
+
+video.pause();
+
+video.removeAttribute("src");
+
+video.load();
+
+if (window.channelHls) {
+window.channelHls.destroy();
+window.channelHls = null;
+}
+
+document.getElementById(
+"sportsChannelPlayer"
+).style.display = "none";
+
+}
+
+showSportsChannels();
+
+</script>
