@@ -7,289 +7,471 @@
 
 <style>
 * {
-box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 body {
-margin: 0;
-background: #080808;
-color: white;
-font-family: Arial, sans-serif;
+  margin: 0;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding-bottom: 90px;
 }
 
 header {
-background: #ffcc00;
-color: black;
-padding: 25px 15px;
-text-align: center;
-font-size: 30px;
-font-weight: bold;
+  background: #1c2639;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
-.top {
-display: flex;
-gap: 10px;
-padding: 20px;
-background: #171717;
+header h2 {
+  margin: 0;
+  font-size: 23px;
 }
 
-button {
-cursor: pointer;
+.logo {
+  color: #ffcc00;
 }
 
-.top button {
-flex: 1;
-background: #ffcc00;
-color: black;
-border: none;
-padding: 20px 5px;
-border-radius: 15px;
-font-size: 20px;
-font-weight: bold;
-}
-
-h1 {
-color: #ffcc00;
-margin: 30px;
-}
-
-.category {
-display: block;
-width: 90%;
-margin: 15px auto;
-padding: 25px;
-background: #1c1c1c;
-border: 3px solid #ffcc00;
-border-radius: 22px;
-color: white;
-font-size: 25px;
-text-align: left;
-}
-
-.category:active {
-background: #ffcc00;
-color: black;
+.header-btn {
+  background: none;
+  color: white;
+  border: none;
+  font-size: 23px;
 }
 
 #content {
-padding: 15px;
-min-height: 150px;
+  padding: 18px;
+}
+
+.banner {
+  background: linear-gradient(135deg,#173e72,#087c91);
+  padding: 25px;
+  border-radius: 16px;
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.banner h1 {
+  font-size: 27px;
+}
+
+.section-title {
+  color: #ffcc00;
+  font-size: 23px;
+  margin-top: 25px;
+}
+
+.card {
+  background: #1c2639;
+  border: 1px solid #34445e;
+  border-radius: 13px;
+  padding: 17px;
+  margin: 12px 0;
+}
+
+.card h3 {
+  margin-top: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.category {
+  background: #1c2639;
+  border: 1px solid #34445e;
+  border-radius: 13px;
+  padding: 18px 8px;
+  text-align: center;
+  font-size: 15px;
+  color: white;
+  cursor: pointer;
+}
+
+button {
+  cursor: pointer;
+}
+
+.yellow-btn {
+  background: #ffcc00;
+  color: black;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 9px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.live {
+  color: #ff4040;
+  font-weight: bold;
 }
 
 nav {
-position: fixed;
-bottom: 0;
-width: 100%;
-display: flex;
-background: #ffcc00;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #1c2639;
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 2px;
+  z-index: 20;
+  border-top: 1px solid #34445e;
 }
 
 nav button {
-flex: 1;
-padding: 20px 2px;
-border: none;
-background: transparent;
-font-size: 18px;
-font-weight: bold;
-color: black;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
 }
 
+nav button span {
+  font-size: 23px;
+}
+
+nav button.active {
+  color: #ffcc00;
+}
+
+a {
+  text-decoration: none;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  border: none;
+  margin: 10px 0;
+}
+
+footer {
+  text-align: center;
+  color: #aaa;
+  padding: 25px;
+  font-size: 12px;
+}
 </style>
 </head>
 
 <body>
 
 <header>
-⚽ GoLiveSports
+  <h2>⚽ <span class="logo">GoLiveSports</span></h2>
+  <button class="header-btn" onclick="showSearch()">🔍</button>
 </header>
 
-<div class="top">
-<button onclick="showNews()">📰 NEWS</button>
-<button onclick="showLive()">🔴 LIVE</button>
-</div>
-
-<h1>🔥 Live Events</h1>
-
-<h1>📺 Categories</h1>
-
-<div id="content">
-
-<button class="category" onclick="openCategory('Football')">
-📺 Football
-</button>
-
-<button class="category" onclick="openCategory('Cricket')">
-📺 Cricket
-</button>
-
-<button class="category" onclick="openCategory('Boxing')">
-📺 Boxing
-</button>
-
-<button class="category" onclick="openCategory('Formula 1')">
-📺 Formula 1
-</button>
-
-</div>
-
-<button onclick="enableNotifications()"
-style="padding:12px;font-size:20px;">
-🔔 NOTIFICATIONS
-</button>
+<main id="content"></main>
 
 <nav>
-<button onclick="showLive()">📡 Live</button>
-<button onclick="showNews()">📰 News</button>
-<button onclick="showSports()">⚽ Sports</button>
+  <button class="active" onclick="showPage('live',this)">
+    <span>📡</span>Live Events
+  </button>
+
+  <button onclick="showPage('categories',this)">
+    <span>📺</span>Categories
+  </button>
+
+  <button onclick="showPage('sports',this)">
+    <span>⚽</span>Sports
+  </button>
+
+  <button onclick="showPage('highlights',this)">
+    <span>🎬</span>Highlights
+  </button>
+
+  <button onclick="showPage('settings',this)">
+    <span>⚙️</span>Settings
+  </button>
 </nav>
 
 <script>
 
-function enableNotifications() {
+const content = document.getElementById("content");
 
-if (!("Notification" in window)) {
-alert("Your browser does not support notifications.");
-return;
-}
+function showPage(page, button) {
 
-Notification.requestPermission().then(function(permission) {
+  document.querySelectorAll("nav button").forEach(b => {
+    b.classList.remove("active");
+  });
 
-if (permission === "granted") {
+  if(button) button.classList.add("active");
 
-new Notification("⚽ GoLiveSports", {
-body: "Notifications activated successfully!"
-});
+  if(page === "live") showLive();
+  if(page === "categories") showCategories();
+  if(page === "sports") showSports();
+  if(page === "highlights") showHighlights();
+  if(page === "settings") showSettings();
 
-} else {
-
-alert("Please allow notifications.");
-
-}
-
-});
-
-}
-
-function showNews() {
-document.getElementById("content").innerHTML =
-"<h2>📰 Latest Sports News</h2><p>Welcome to GoLiveSports News!</p>";
 }
 
 function showLive() {
-document.getElementById("content").innerHTML = `
-<h2>🔴 LIVE SPORTS TV</h2>
 
-<div class="category">
-function showSports() {
-document.getElementById("content").innerHTML = `
-<h2>⚽ SPORTS</h2>
-<p>Choose your favourite sport:</p>
+content.innerHTML = `
+<div class="banner">
+<h1>⚽ GoLiveSports</h1>
+<p>Welcome to your sports world!</p>
+<p>All your favourite sports in one place.</p>
+</div>
 
-<div class="category">
-<button onclick="openCategory('Football')">
-⚽ FOOTBALL
-</button>
+<h2 class="section-title">🔥 Live Events</h2>
 
-<button onclick="openCategory('Cricket')">
-🏏 CRICKET
-</button>
-
-<button onclick="openCategory('Boxing')">
-🥊 BOXING
-</button>
-
-<button onclick="openCategory('Formula 1')">
-🏎️ FORMULA 1
+<div class="card">
+<h3>🔴 LIVE SPORTS</h3>
+<p>Discover official sports broadcasts.</p>
+<button class="yellow-btn" onclick="showCategories()">
+Explore Channels
 </button>
 </div>
+
+<div class="card">
+<h3>⚽ Football</h3>
+<p>Football news and official broadcasts.</p>
+</div>
+
+<div class="card">
+<h3>🏏 Cricket</h3>
+<p>Cricket news and official broadcasts.</p>
+</div>
+
+<div class="card">
+<h3>🏀 Basketball</h3>
+<p>Basketball updates and information.</p>
+</div>
+
+<div class="card">
+<h3>🥊 Boxing</h3>
+<p>Boxing news and events.</p>
+</div>
 `;
+
 }
-<p>Official football content</p>
-<a href="https://www.plus.fifa.com/" target="_blank">
-<button>WATCH NOW 📺</button>
+
+function showCategories() {
+
+content.innerHTML = `
+<h2 class="section-title">📺 Categories</h2>
+<p>Explore sports categories.</p>
+
+<div class="grid">
+
+<button class="category" onclick="showSports()">
+⚽ Football
+</button>
+
+<button class="category" onclick="showSports()">
+🏏 Cricket
+</button>
+
+<button class="category" onclick="showSports()">
+🏀 Basketball
+</button>
+
+<button class="category" onclick="showSports()">
+🥊 Boxing
+</button>
+
+<button class="category" onclick="showSports()">
+🏎️ Formula 1
+</button>
+
+<button class="category" onclick="showSports()">
+🎾 Tennis
+</button>
+
+<button class="category" onclick="showSports()">
+🏉 Rugby
+</button>
+
+<button class="category" onclick="showSports()">
+🤼 Wrestling
+</button>
+
+</div>
+`;
+
+}
+
+function showSports() {
+
+content.innerHTML = `
+<h2 class="section-title">⚽ SPORTS</h2>
+<p>Choose your favourite sport.</p>
+
+<div class="card">
+<h3>⚽ FOOTBALL</h3>
+<p>Football news and competitions.</p>
+<a href="https://www.fifa.com/" target="_blank">
+<button class="yellow-btn">EXPLORE NOW 📺</button>
 </a>
 </div>
 
-<div class="category">
-<h3>🏏 ICC</h3>
-<p>Official cricket content</p>
+<div class="card">
+<h3>🏏 CRICKET</h3>
+<p>International cricket.</p>
 <a href="https://www.icc-cricket.com/" target="_blank">
-<button>WATCH NOW 📺</button>
+<button class="yellow-btn">EXPLORE NOW 📺</button>
 </a>
 </div>
 
-<div class="category">
+<div class="card">
 <h3>🏎️ FORMULA 1</h3>
-<p>Official Formula 1 content</p>
+<p>Formula 1 news and updates.</p>
 <a href="https://www.formula1.com/" target="_blank">
-<button>WATCH NOW 📺</button>
+<button class="yellow-btn">EXPLORE NOW 📺</button>
 </a>
 </div>
 
-<div class="category">
-<h3>🥊 WORLD BOXING</h3>
-<p>Official boxing information</p>
-<a href="https://worldboxing.org/" target="_blank">
-<button>EXPLORE NOW</button>
+<div class="card">
+<h3>🏀 BASKETBALL</h3>
+<p>Basketball news and updates.</p>
+<a href="https://www.nba.com/" target="_blank">
+<button class="yellow-btn">EXPLORE NOW 📺</button>
 </a>
 </div>
 `;
-}
-document.getElementById("content").innerHTML =
-"<h2>🔴 LIVE EVENTS</h2><p>Live sports events will appear here.</p>";
+
 }
 
-function showSports() {
-document.getElementById("content").innerHTML =
-"<h2>⚽ SPORTS</h2><p>Choose your favourite sport.</p>";
+function showHighlights() {
+
+content.innerHTML = `
+<h2 class="section-title">🎬 Highlights</h2>
+
+<div class="card">
+<h3>⚽ Football Highlights</h3>
+<p>Watch official football highlights.</p>
+<a href="https://www.youtube.com/@UEFA" target="_blank">
+<button class="yellow-btn">WATCH NOW</button>
+</a>
+</div>
+
+<div class="card">
+<h3>🏀 Basketball Highlights</h3>
+<a href="https://www.youtube.com/@NBA" target="_blank">
+<button class="yellow-btn">WATCH NOW</button>
+</a>
+</div>
+
+<div class="card">
+<h3>🏎️ Formula 1 Highlights</h3>
+<a href="https://www.youtube.com/@Formula1" target="_blank">
+<button class="yellow-btn">WATCH NOW</button>
+</a>
+</div>
+`;
+
 }
 
-function openCategory(name) {
+function showSettings() {
 
-const channels = {
-"Football": [
-{
-name: "FIFA+",
-url: "https://www.plus.fifa.com/"
+content.innerHTML = `
+<h2 class="section-title">⚙️ Settings</h2>
+
+<div class="card">
+<h3>🔔 Notifications</h3>
+<p>Enable browser notifications.</p>
+<button class="yellow-btn" onclick="enableNotifications()">
+ENABLE NOTIFICATIONS
+</button>
+</div>
+
+<div class="card">
+<h3>🌐 Language</h3>
+<p>Application language: English</p>
+</div>
+
+<div class="card">
+<h3>ℹ️ About GoLiveSports</h3>
+<p>Your sports information platform.</p>
+<p>Version 2.0</p>
+</div>
+
+<div class="card">
+<h3>📞 Contact</h3>
+<p>GoLiveSports Support</p>
+</div>
+`;
+
 }
-],
 
-"Cricket": [
-  {
-    name: "ICC",
-    url: "https://www.icc-cricket.com/"
-  }
-],
+function enableNotifications() {
 
-"Boxing": [
-  {
-    name: "World Boxing",
-    url: "https://worldboxing.org/"
-  }
-],
+if (!("Notification" in window)) {
+alert("Notifications are not supported.");
+return;
+}
 
-"Formula 1": [
-  {
-    name: "Formula 1",
-    url: "https://www.formula1.com/"
-  }
-]
+Notification.requestPermission().then(permission => {
 
-};
+if(permission === "granted") {
+new Notification("GoLiveSports", {
+body: "Notifications activated successfully!"
+});
+} else {
+alert("Please allow notifications.");
+}
 
-let list = channels[name] || [];
+});
 
-document.getElementById("content").innerHTML =
-"<h2>📺 " + name + "</h2>" +
-list.map(channel =>
-'<p><a href="' + channel.url +
-'" target="_blank" rel="noopener noreferrer">' +
-channel.name + ' ↗</a></p>'
-).join("") +
-'<button onclick="showSports()">⬅ Back</button>';
-  }
+}
+
+function showSearch() {
+
+content.innerHTML = `
+<h2 class="section-title">🔍 Search</h2>
+<input type="text" id="searchInput"
+placeholder="Search sports or categories..."
+oninput="searchItems()">
+
+<div id="searchResults"></div>
+`;
+
+}
+
+function searchItems() {
+
+let value = document.getElementById("searchInput")
+.value.toLowerCase();
+
+let sports = [
+"Football","Cricket","Basketball",
+"Boxing","Formula 1","Tennis","Rugby"
+];
+
+let results = sports.filter(s =>
+s.toLowerCase().includes(value)
+);
+
+document.getElementById("searchResults").innerHTML =
+results.map(s =>
+`<div class="card">${s}</div>`
+).join("");
+
+}
+
+showLive();
+
 </script>
+
+<footer>
+GoLiveSports © 2026
+</footer>
 
 </body>
 </html>
-
