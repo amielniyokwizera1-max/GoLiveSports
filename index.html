@@ -688,6 +688,34 @@ function searchMatches() {
 
 function showSection(section, button) {
 
+  document.querySelectorAll(".nav").forEach(nav => {
+    nav.classList.remove("active");
+  });
+
+  if (button) {
+    button.classList.add("active");
+  }
+
+  let target = null;
+
+  if (section === "channels") {
+    target = document.getElementById("channels");
+  } 
+  else if (section === "categories") {
+    target = document.querySelector(".categories");
+  } 
+  else {
+    target = document.getElementById("matches");
+  }
+
+  if (target) {
+    target.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+}
+
   // Remove active from navigation buttons
   document.querySelectorAll(".nav").forEach(nav => {
     nav.classList.remove("active");
