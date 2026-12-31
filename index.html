@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>GoLiveSports</title>
 
 <style>
@@ -18,20 +19,15 @@ body {
 }
 
 header {
-    background: #111;
-    padding: 22px;
     text-align: center;
+    padding: 25px 10px;
+    background: #151515;
     border-bottom: 3px solid #ffd000;
 }
 
 header h1 {
     color: #ffd000;
-    font-size: 30px;
-    margin: 0;
-}
-
-header p {
-    color: #aaa;
+    font-size: 32px;
 }
 
 .container {
@@ -41,9 +37,9 @@ header p {
 .search {
     width: 100%;
     padding: 17px;
-    border-radius: 18px;
-    border: 2px solid #444;
+    border-radius: 15px;
     background: #191919;
+    border: 2px solid #444;
     color: white;
     font-size: 17px;
     margin-bottom: 25px;
@@ -52,8 +48,8 @@ header p {
 .live {
     background: #191919;
     border-left: 7px solid #ffd000;
-    border-radius: 20px;
     padding: 20px;
+    border-radius: 20px;
     margin-bottom: 35px;
 }
 
@@ -61,47 +57,45 @@ header p {
     color: #ff4050;
 }
 
-.live a {
+.button {
     display: inline-block;
     background: #ffd000;
     color: black;
-    padding: 12px 22px;
-    border-radius: 10px;
-    text-decoration: none;
+    padding: 15px 22px;
+    border-radius: 12px;
     font-weight: bold;
+    text-decoration: none;
 }
 
-h2.title {
+.title {
     color: #ffd000;
-    font-size: 28px;
+    font-size: 30px;
 }
 
 .categories {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: 18px;
 }
 
 .category {
+    min-height: 140px;
     background: #1b1b1b;
     border: 3px solid #ffd000;
     border-radius: 25px;
-    min-height: 140px;
     display: flex;
     align-items: center;
     justify-content: center;
-    text-decoration: none;
+    text-align: center;
     color: white;
+    text-decoration: none;
     font-size: 23px;
     font-weight: bold;
-    transition: 0.2s;
-    cursor: pointer;
 }
 
 .category:active {
     background: #ffd000;
     color: black;
-    transform: scale(0.96);
 }
 
 .category:hover {
@@ -111,7 +105,7 @@ h2.title {
 footer {
     text-align: center;
     padding: 30px;
-    color: #888;
+    color: #aaa;
 }
 </style>
 </head>
@@ -126,7 +120,7 @@ footer {
 <div class="container">
 
 <input
-    type="text"
+    type="search"
     id="search"
     class="search"
     placeholder="🔎 Search sports or events..."
@@ -134,46 +128,50 @@ footer {
 
 <div class="live">
     <h2>🔴 LIVE EVENTS</h2>
-    <p>Check live sports events and scores.</p>
-    <a href="https://www.flashscore.mobi/"
-       target="_blank">OPEN LIVE SCORES</a>
+    <p>Follow live sports scores and events.</p>
+
+    <a class="button"
+       href="https://www.flashscore.com/live-scores/"
+       target="_blank">
+       OPEN LIVE SCORES
+    </a>
 </div>
 
 <h2 class="title">📺 Categories</h2>
 
-<div class="categories" id="categories">
+<div class="categories">
 
 <a class="category"
    data-name="football"
    href="https://www.flashscore.com/football/"
    target="_blank">
-   📺 Football
+   ⚽ Football
 </a>
 
 <a class="category"
    data-name="cricket"
    href="https://www.flashscore.com/cricket/"
    target="_blank">
-   📺 Cricket
+   🏏 Cricket
 </a>
 
 <a class="category"
    data-name="basketball"
    href="https://www.flashscore.com/basketball/"
    target="_blank">
-   📺 Basketball
+   🏀 Basketball
 </a>
 
 <a class="category"
    data-name="tennis"
    href="https://www.flashscore.com/tennis/"
    target="_blank">
-   📺 Tennis
+   🎾 Tennis
 </a>
 
 <a class="category"
    data-name="boxing"
-   href="https://www.flashscore.mobi/others/"
+   href="https://www.flashscore.com/boxing/"
    target="_blank">
    🥊 Boxing
 </a>
@@ -186,7 +184,6 @@ footer {
 </a>
 
 </div>
-
 </div>
 
 <footer>
@@ -197,21 +194,19 @@ footer {
 <script>
 
 const search = document.getElementById("search");
+
 const categories = document.querySelectorAll(".category");
 
 search.addEventListener("input", function() {
 
     const value = this.value.toLowerCase();
 
-    categories.forEach(function(category) {
+    categories.forEach(function(item) {
 
-        const name = category.dataset.name;
+        const name = item.dataset.name;
 
-        if (name.includes(value)) {
-            category.style.display = "flex";
-        } else {
-            category.style.display = "none";
-        }
+        item.style.display =
+            name.includes(value) ? "flex" : "none";
 
     });
 
