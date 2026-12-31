@@ -396,4 +396,38 @@ card.dataset.search.includes(q) ? 'flex' : 'none';
 
 }
 
-async
+// LIVE SCORES SECTION
+const scoresSection = document.createElement('section');
+scoresSection.id = 'scores';
+scoresSection.className = 'hidden';
+
+scoresSection.innerHTML = `
+  <h2>📊 LIVE SCORES</h2>
+
+  <div class="panel">
+    <h3>⚽ Football Scores</h3>
+    <p>Live scores will appear here.</p>
+    <p>🔄 Score updates will be connected soon.</p>
+  </div>
+
+  <div class="panel">
+    <h3>🏆 Match Results</h3>
+    <p>Match results will appear here.</p>
+  </div>
+
+  <div class="panel">
+    <h3>📅 Upcoming Matches</h3>
+    <p>Upcoming fixtures will appear here.</p>
+  </div>
+`;
+
+document.querySelector('main').appendChild(scoresSection);
+
+const scoresButton = document.createElement('button');
+scoresButton.textContent = '📊 Scores';
+scoresButton.onclick = () => showSection('scores');
+
+document.querySelector('.bottom-nav')
+.appendChild(scoresButton);</script>
+</body>
+</html>
