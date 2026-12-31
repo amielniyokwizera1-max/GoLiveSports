@@ -1,4 +1,226 @@
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#101827">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="logo.png">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<meta name="description" content="GoLiveSports - Your world of sports">
+<title>GoLiveSports</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#071426;color:white;padding-bottom:85px}
+header{background:#0d2039;padding:17px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-size:23px;font-weight:bold;color:#00e5ff}
+.logo span{color:#ffcc00}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:bold}
+.install{background:#00d9ff;color:#001522}
+.hero{margin:15px;padding:23px;background:linear-gradient(135deg,#073b60,#111b42);border-radius:14px}
+.hero h1{font-size:25px;margin-bottom:10px}
+.hero p{color:#c6d8e9;margin-bottom:15px}
+.search{margin:15px}
+.search input{width:100%;padding:14px;border-radius:9px;border:0;background:#172b43;color:white;font-size:15px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:10px 15px}
+.categories button{background:#18314e;color:white;white-space:nowrap}
+.categories button.active{background:#00cce8;color:#001522}
+.section{padding:15px}
+.section h2{font-size:19px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#122943;border-radius:12px;padding:14px;min-height:110px;border:1px solid #203d5b}
+.card h3{font-size:15px;margin-bottom:10px}
+.card p{font-size:12px;color:#b8cadb;margin-bottom:10px}
+.card button{background:#00cce8;color:#001522;width:100%}
+.live{color:#ff4d65;font-weight:bold;font-size:12px}
+#player{display:none;margin:15px;background:#10243c;padding:15px;border-radius:12px}
+#player video{width:100%;background:black;border-radius:8px;max-height:300px}
+#player iframe{width:100%;height:230px;border:0}
+.close{background:#e74c3c;color:white;margin-top:10px}
+.empty{color:#a9bfd2;padding:15px}
+nav{position:fixed;bottom:0;left:0;width:100%;background:#0d2039;display:flex;justify-content:space-around;padding:10px 2px;z-index:20}
+nav button{background:transparent;color:#d5e6f5;font-size:11px;padding:7px 4px}
+nav button span{display:block;font-size:19px;margin-bottom:4px}
+footer{text-align:center;color:#8199b2;font-size:12px;padding:25px}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">GO<span>LIVE</span>SPORTS 📺</div>
+<button class="install" id="installBtn">⬇ Install</button>
+</header>
+
+<div class="hero">
+<h1>WELCOME TO GoLiveSports 🔥</h1>
+<p>Your world of sports. Follow matches, discover channels and enjoy sports entertainment.</p>
+<button class="install" onclick="showSection('matches')">Explore Now ⚽</button>
+</div>
+
+<div class="search">
+<input type="search" id="searchInput" placeholder="🔎 Search matches, sports or channels..." oninput="render()">
+</div>
+
+<div class="categories">
+<button class="active" onclick="filterCategory('All',this)">All</button>
+<button onclick="filterCategory('Football',this)">⚽ Football</button>
+<button onclick="filterCategory('Basketball',this)">🏀 Basketball</button>
+<button onclick="filterCategory('Cricket',this)">🏏 Cricket</button>
+<button onclick="filterCategory('Tennis',this)">🎾 Tennis</button>
+<button onclick="filterCategory('Rugby',this)">🏉 Rugby</button>
+<button onclick="filterCategory('Other Sports',this)">🏆 Other Sports</button>
+</div>
+
+<div id="player">
+<h2 id="playerTitle">Player</h2>
+<div id="playerContent"></div>
+<button class="close" onclick="closePlayer()">Close Player ✖</button>
+</div>
+
+<section class="section" id="matches">
+<h2>🔴 Live Events & Matches</h2>
+<div class="grid" id="matchList"></div>
+</section>
+
+<section class="section" id="channels">
+<h2>📺 TV Channels</h2>
+<div class="grid" id="channelList"></div>
+</section>
+
+<section class="section" id="sports">
+<h2>🏆 Sports Categories</h2>
+<div class="grid">
+<div class="card"><h3>⚽ Football</h3><p>Football events</p><button onclick="filterCategory('Football')">Explore</button></div>
+<div class="card"><h3>🏀 Basketball</h3><p>Basketball events</p><button onclick="filterCategory('Basketball')">Explore</button></div>
+<div class="card"><h3>🏏 Cricket</h3><p>Cricket events</p><button onclick="filterCategory('Cricket')">Explore</button></div>
+<div class="card"><h3>🎾 Tennis</h3><p>Tennis events</p><button onclick="filterCategory('Tennis')">Explore</button></div>
+<div class="card"><h3>🏉 Rugby</h3><p>Rugby events</p><button onclick="filterCategory('Rugby')">Explore</button></div>
+<div class="card"><h3>🏆 Other Sports</h3><p>Discover more sports</p><button onclick="filterCategory('Other Sports')">Explore</button></div>
+</div>
+</section>
+
+<footer>GoLiveSports © 2026 — Your World of Sports 🌍</footer>
+
+<nav>
+<button onclick="showSection('home')"><span>🏠</span>Home</button>
+<button onclick="showSection('matches')"><span>⚽</span>Live</button>
+<button onclick="showSection('sports')"><span>🏆</span>Sports</button>
+<button onclick="showSection('channels')"><span>📺</span>Channels</button>
+</nav>
+
+<script>
+const matches = [
+ {name:"Football Match 1",category:"Football",status:"Demo event"},
+ {name:"Basketball Match 1",category:"Basketball",status:"Demo event"},
+ {name:"Cricket Match 1",category:"Cricket",status:"Demo event"},
+ {name:"Tennis Match 1",category:"Tennis",status:"Demo event"},
+ {name:"Rugby Match 1",category:"Rugby",status:"Demo event"},
+ {name:"Other Sports Event",category:"Other Sports",status:"Demo event"}
+];
+
+const channels = [
+ {name:"Football Channel 1",category:"Football",stream:""},
+ {name:"Football Channel 2",category:"Football",stream:""},
+ {name:"Basketball Channel",category:"Basketball",stream:""},
+ {name:"Cricket Channel",category:"Cricket",stream:""},
+ {name:"Tennis Channel",category:"Tennis",stream:""},
+ {name:"Sports Channel",category:"Other Sports",stream:""}
+];
+
+let currentCategory="All";
+let installPrompt=null;
+
+function render(){
+ const query=document.getElementById("searchInput").value.toLowerCase();
+ const matchList=document.getElementById("matchList");
+ const channelList=document.getElementById("channelList");
+ matchList.innerHTML="";
+ channelList.innerHTML="";
+
+ const filteredMatches=matches.filter(m=>
+ (currentCategory==="All"||m.category===currentCategory)&&
+ m.name.toLowerCase().includes(query)
+ );
+
+ const filteredChannels=channels.filter(c=>
+ (currentCategory==="All"||c.category===currentCategory)&&
+ c.name.toLowerCase().includes(query)
+ );
+
+ filteredMatches.forEach(m=>{
+ const card=document.createElement("div");
+ card.className="card";
+ card.innerHTML=`<h3>⚽ ${m.name}</h3><p>${m.category}</p><span class="live">${m.status}</span>`;
+ matchList.appendChild(card);
+ });
+
+ filteredChannels.forEach(c=>{
+ const card=document.createElement("div");
+ card.className="card";
+ card.innerHTML=`<h3>📺 ${c.name}</h3><p>${c.category}</p><button>Open Channel</button>`;
+ card.querySelector("button").onclick=()=>openPlayer(c);
+ channelList.appendChild(card);
+ });
+
+ if(!filteredMatches.length)matchList.innerHTML='<p class="empty">No matches found.</p>';
+ if(!filteredChannels.length)channelList.innerHTML='<p class="empty">No channels found.</p>';
+}
+
+function filterCategory(category,button){
+ currentCategory=category;
+ document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ render();
+ document.getElementById("matches").scrollIntoView({behavior:"smooth"});
+}
+
+function showSection(id){
+ if(id==="home"){
+ window.scrollTo({top:0,behavior:"smooth"});
+ return;
+ }
+ const section=document.getElementById(id);
+ if(section)section.scrollIntoView({behavior:"smooth"});
+}
+
+function openPlayer(channel){
+ document.getElementById("player").style.display="block";
+ document.getElementById("playerTitle").textContent=channel.name;
+ const content=document.getElementById("playerContent");
+ content.innerHTML="";
+ if(channel.stream){
+ const video=document.createElement("video");
+ video.controls=true;
+ video.autoplay=true;
+ video.src=channel.stream;
+ content.appendChild(video);
+ }else{
+ content.innerHTML='<p class="empty">This channel has no authorized stream URL yet. Add a valid stream URL to activate it.</p>';
+ }
+ document.getElementById("player").scrollIntoView({behavior:"smooth"});
+}
+
+function closePlayer(){
+ document.getElementById("player").style.display="none";
+ document.getElementById("playerContent").innerHTML="";
+}
+
+window.addEventListener("beforeinstallprompt",e=>{
+ e.preventDefault();
+ installPrompt=e;
+});
+
+document.getElementById("installBtn").addEventListener("click",async()=>{
+ if(installPrompt){
+ installPrompt.prompt();
+ await installPrompt.userChoice;
+ installPrompt=null;
+ }else{
+ alert("To install GoLiveSports, open the browser menu and choose Add to Home screen.");
+ }
+});
+
+render();
+</script>
+
+</body>
+</html>
