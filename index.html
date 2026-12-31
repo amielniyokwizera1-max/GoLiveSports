@@ -1,232 +1,223 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GoLiveSports</title><style>
-*{box-sizing:border-box}
+<title>GoLiveSports</title>
 
-body{
-margin:0;
-background:#080d18;
-color:white;
-font-family:Arial,sans-serif;
+<style>
+* {
+    box-sizing: border-box;
 }
 
-header{
-background:#101b30;
-padding:22px;
-text-align:center;
-border-bottom:3px solid #ffd000;
+body {
+    margin: 0;
+    background: #080808;
+    color: white;
+    font-family: Arial, sans-serif;
 }
 
-header h1{
-color:#ffd000;
-margin:0;
-font-size:30px;
+header {
+    background: #111;
+    padding: 22px;
+    text-align: center;
+    border-bottom: 3px solid #ffd000;
 }
 
-.container{padding:18px}
-
-.search{
-width:100%;
-padding:15px;
-border-radius:12px;
-border:1px solid #555;
-background:#172238;
-color:white;
-font-size:16px;
-margin-bottom:20px;
+header h1 {
+    color: #ffd000;
+    font-size: 30px;
+    margin: 0;
 }
 
-.card{
-background:#14213a;
-border:1px solid #263b5c;
-border-radius:15px;
-padding:18px;
-margin-bottom:18px;
+header p {
+    color: #aaa;
 }
 
-.card h2{color:#ffd000}
-
-button{
-border:0;
-border-radius:10px;
-padding:12px 18px;
-background:#ffd000;
-color:#111;
-font-weight:bold;
-cursor:pointer;
+.container {
+    padding: 20px;
 }
 
-.grid{
-display:grid;
-grid-template-columns:repeat(2,1fr);
-gap:12px;
+.search {
+    width: 100%;
+    padding: 17px;
+    border-radius: 18px;
+    border: 2px solid #444;
+    background: #191919;
+    color: white;
+    font-size: 17px;
+    margin-bottom: 25px;
 }
 
-.category{
-background:#172944;
-border:2px solid #ffd000;
-border-radius:15px;
-padding:22px 8px;
-color:white;
-font-size:18px;
-font-weight:bold;
-text-align:center;
-cursor:pointer;
+.live {
+    background: #191919;
+    border-left: 7px solid #ffd000;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 35px;
 }
 
-.category:active{
-background:#ffd000;
-color:black;
+.live h2 {
+    color: #ff4050;
 }
 
-#channels{display:none}
-
-.channel{
-background:#172944;
-padding:15px;
-border-radius:12px;
-margin:10px 0;
-border-left:4px solid #ffd000;
+.live a {
+    display: inline-block;
+    background: #ffd000;
+    color: black;
+    padding: 12px 22px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
 }
 
-.channel button{margin-top:10px}
-
-.back{margin-bottom:15px}
-
-footer{
-text-align:center;
-padding:25px;
-color:#888;
+h2.title {
+    color: #ffd000;
+    font-size: 28px;
 }
-</style></head><body><header>
-<h1>📺 GoLiveSports</h1>
-<p>ALL SPORTS IN ONE PLACE</p>
-</header><div class="container"><div id="home"><input class="search" id="search"
-placeholder="🔎 Search sports categories...">
 
-<div class="card">
-<h2>🔴 LIVE SCORE</h2>
-<p>Follow live matches and results.</p>
-<button onclick="openScores()">OPEN LIVE SCORE</button>
-</div><h2>🏆 SPORTS CATEGORIES</h2><div class="grid" id="categories"><div class="category" onclick="showChannels('Football')">⚽ FOOTBALL</div>
-<div class="category" onclick="showChannels('Basketball')">🏀 BASKETBALL</div>
-<div class="category" onclick="showChannels('Cricket')">🏏 CRICKET</div>
-<div class="category" onclick="showChannels('Tennis')">🎾 TENNIS</div>
-<div class="category" onclick="showChannels('Boxing')">🥊 BOXING</div>
-<div class="category" onclick="showChannels('Rugby')">🏉 RUGBY</div></div>
-</div><div id="channels"><button class="back" onclick="goHome()">⬅ BACK</button>
+.categories {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
 
-<h2 id="channelTitle"></h2><div id="channelList"></div></div></div><footer>
-GoLiveSports © 2026
-<br>SPORTS CONNECT THE WORLD 🌍
-</footer><script>
+.category {
+    background: #1b1b1b;
+    border: 3px solid #ffd000;
+    border-radius: 25px;
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: white;
+    font-size: 23px;
+    font-weight: bold;
+    transition: 0.2s;
+    cursor: pointer;
+}
 
-const sportsChannels = {
+.category:active {
+    background: #ffd000;
+    color: black;
+    transform: scale(0.96);
+}
 
-Football:[
-"beIN SPORTS 1",
-"beIN SPORTS 2",
-"beIN SPORTS 3",
-"SuperSport Football",
-"SuperSport Premier League",
-"SuperSport LaLiga",
-"Sky Sports Football",
-"TNT Sports",
-"Canal+ Sport",
-"ESPN",
-"FIFA+"
-],
+.category:hover {
+    background: #292929;
+}
 
-Basketball:[
-"NBA TV",
-"ESPN Basketball",
-"beIN SPORTS Basketball",
-"FIBA TV"
-],
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #888;
+}
+</style>
+</head>
 
-Cricket:[
-"Willow TV",
-"Sky Sports Cricket",
-"SuperSport Cricket",
-"ICC TV"
-],
+<body>
 
-Tennis:[
-"Tennis Channel",
-"Eurosport Tennis",
-"ATP Tour TV",
-"WTA TV"
-],
+<header>
+    <h1>📺 GoLiveSports</h1>
+    <p>LIVE SPORTS SCORES & EVENTS</p>
+</header>
 
-Boxing:[
-"DAZN Boxing",
-"Sky Sports Boxing",
-"ESPN Boxing"
-],
+<div class="container">
 
-Rugby:[
-"SuperSport Rugby",
-"Sky Sports Rugby",
-"RugbyPass TV"
-]
+<input
+    type="text"
+    id="search"
+    class="search"
+    placeholder="🔎 Search sports or events..."
+>
 
-};
+<div class="live">
+    <h2>🔴 LIVE EVENTS</h2>
+    <p>Check live sports events and scores.</p>
+    <a href="https://www.flashscore.mobi/"
+       target="_blank">OPEN LIVE SCORES</a>
+</div>
 
-function showChannels(sport){
+<h2 class="title">📺 Categories</h2>
 
-document.getElementById("home").style.display="none";
-document.getElementById("channels").style.display="block";
+<div class="categories" id="categories">
 
-document.getElementById("channelTitle").innerText=
-"📺 "+sport+" CHANNELS";
+<a class="category"
+   data-name="football"
+   href="https://www.flashscore.com/football/"
+   target="_blank">
+   📺 Football
+</a>
 
-let list=document.getElementById("channelList");
+<a class="category"
+   data-name="cricket"
+   href="https://www.flashscore.com/cricket/"
+   target="_blank">
+   📺 Cricket
+</a>
 
-list.innerHTML="";
+<a class="category"
+   data-name="basketball"
+   href="https://www.flashscore.com/basketball/"
+   target="_blank">
+   📺 Basketball
+</a>
 
-sportsChannels[sport].forEach(function(name){
+<a class="category"
+   data-name="tennis"
+   href="https://www.flashscore.com/tennis/"
+   target="_blank">
+   📺 Tennis
+</a>
 
-let item=document.createElement("div");
+<a class="category"
+   data-name="boxing"
+   href="https://www.flashscore.mobi/others/"
+   target="_blank">
+   🥊 Boxing
+</a>
 
-item.className="channel";
+<a class="category"
+   data-name="rugby"
+   href="https://www.flashscore.com/rugby-union/"
+   target="_blank">
+   🏉 Rugby
+</a>
 
-item.innerHTML=
-"<strong>📺 "+name+"</strong><br>"+
-"<button onclick='alert(\"Official broadcast access is required for this channel.\")'>▶ WATCH LIVE</button>";
+</div>
 
-list.appendChild(item);
+</div>
+
+<footer>
+    <p>© 2026 GoLiveSports</p>
+    <p>ALL SPORTS IN ONE PLACE 🔥</p>
+</footer>
+
+<script>
+
+const search = document.getElementById("search");
+const categories = document.querySelectorAll(".category");
+
+search.addEventListener("input", function() {
+
+    const value = this.value.toLowerCase();
+
+    categories.forEach(function(category) {
+
+        const name = category.dataset.name;
+
+        if (name.includes(value)) {
+            category.style.display = "flex";
+        } else {
+            category.style.display = "none";
+        }
+
+    });
 
 });
 
-}
+</script>
 
-function goHome(){
-
-document.getElementById("channels").style.display="none";
-document.getElementById("home").style.display="block";
-
-}
-
-function openScores(){
-
-window.open("https://www.flashscore.mobi/","_blank");
-
-}
-
-document.getElementById("search").addEventListener("input",function(){
-
-let value=this.value.toLowerCase();
-
-document.querySelectorAll(".category").forEach(function(item){
-
-item.style.display=
-item.innerText.toLowerCase().includes(value)?"block":"none";
-
-});
-
-});
-
-</script></body>
+</body>
 </html>
