@@ -180,7 +180,30 @@ document.getElementById("content").innerHTML = `
 <h2>🔴 LIVE SPORTS TV</h2>
 
 <div class="category">
-<h3>⚽ FIFA+</h3>
+function showSports() {
+document.getElementById("content").innerHTML = `
+<h2>⚽ SPORTS</h2>
+<p>Choose your favourite sport:</p>
+
+<div class="category">
+<button onclick="openCategory('Football')">
+⚽ FOOTBALL
+</button>
+
+<button onclick="openCategory('Cricket')">
+🏏 CRICKET
+</button>
+
+<button onclick="openCategory('Boxing')">
+🥊 BOXING
+</button>
+
+<button onclick="openCategory('Formula 1')">
+🏎️ FORMULA 1
+</button>
+</div>
+`;
+}
 <p>Official football content</p>
 <a href="https://www.plus.fifa.com/" target="_blank">
 <button>WATCH NOW 📺</button>
