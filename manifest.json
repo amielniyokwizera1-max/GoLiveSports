@@ -1,23 +1,17 @@
 {
   "name": "GoLiveSports",
   "short_name": "GoLiveSports",
-  "description": "Watch live sports and get the latest sports news.",
-  "start_url": "/GoLiveSports/",
-  "scope": "/GoLiveSports/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#080808",
-  "theme_color": "#ffcc00",
+  "background_color": "#101827",
+  "theme_color": "#00bcd4",
   "icons": [
     {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
+      "src": "logo.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
