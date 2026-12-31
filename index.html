@@ -336,3 +336,104 @@ setInterval(() => {
 
 </body>
 </html>
+<section id="liveMatches">
+
+<h2>🔴 LIVE MATCHES</h2>
+
+<div id="liveList">
+
+<p>No live matches available right now.</p>
+
+</div>
+
+<div id="livePlayerBox" style="display:none">
+
+<h3 id="matchTitle">Live Match</h3>
+
+<video id="liveVideo"
+controls
+autoplay
+playsinline
+style="width:100%;background:black;border-radius:12px">
+</video>
+
+<button onclick="closeLive()">✖ Close Player</button>
+
+</div>
+
+</section>
+const liveMatches = [
+  {
+    title: "Live Football Match",
+    category: "Football",
+    stream: ""
+  },
+  {
+    title: "Live Basketball Match",
+    category: "Basketball",
+    stream: ""
+  }
+];
+
+function displayLiveMatches() {
+
+  const list = document.getElementById("liveList");
+
+  list.innerHTML = "";
+
+  liveMatches.forEach((match, index) => {
+
+    const card = document.createElement("div");
+
+    card.className = "match";
+
+    card.innerHTML = `
+      <h3>🔴 ${match.title}</h3>
+      <p>${match.category}</p>
+      <button onclick="playLive(${index})">
+        ▶ WATCH LIVE
+      </button>
+    `;
+
+    list.appendChild(card);
+
+  });
+
+}
+
+function playLive(index) {
+
+  const match = liveMatches[index];
+
+  if (!match.stream) {
+    alert("Live broadcast is not available yet.");
+    return;
+  }
+
+  document.getElementById("livePlayerBox").style.display = "block";
+
+  document.getElementById("matchTitle").innerText = match.title;
+
+  const video = document.getElementById("liveVideo");
+
+  video.src = match.stream;
+
+  video.play();
+
+}
+
+function closeLive() {
+
+  const video = document.getElementById("liveVideo");
+
+  video.pause();
+
+  video.removeAttribute("src");
+
+  video.load();
+
+  document.getElementById("livePlayerBox").style.display = "none";
+
+}
+
+displayLiveMatches();
