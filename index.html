@@ -186,10 +186,49 @@ document.getElementById("content").innerHTML =
 }
 
 function openCategory(name) {
-document.getElementById("content").innerHTML =
-"<h2>📺 " + name + "</h2><p>Welcome to " + name + " on GoLiveSports!</p>";
-}
 
+const channels = {
+"Football": [
+{
+name: "FIFA+",
+url: "https://www.plus.fifa.com/"
+}
+],
+
+"Cricket": [
+  {
+    name: "ICC",
+    url: "https://www.icc-cricket.com/"
+  }
+],
+
+"Boxing": [
+  {
+    name: "World Boxing",
+    url: "https://worldboxing.org/"
+  }
+],
+
+"Formula 1": [
+  {
+    name: "Formula 1",
+    url: "https://www.formula1.com/"
+  }
+]
+
+};
+
+let list = channels[name] || [];
+
+document.getElementById("content").innerHTML =
+"<h2>📺 " + name + "</h2>" +
+list.map(channel =>
+'<p><a href="' + channel.url +
+'" target="_blank" rel="noopener noreferrer">' +
+channel.name + ' ↗</a></p>'
+).join("") +
+'<button onclick="showSports()">⬅ Back</button>';
+  }
 </script>
 
 </body>
