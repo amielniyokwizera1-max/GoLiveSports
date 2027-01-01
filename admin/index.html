@@ -1,279 +1,102 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050505">
 <title>GoLiveSports Admin</title>
-
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#080808;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- background:#000;
- padding:22px 18px;
- font-size:24px;
- font-weight:bold;
-}
-.container{padding:15px}
-.grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px;
-}
-button{
- background:#08b486;
- color:white;
- border:0;
- border-radius:7px;
- padding:17px 8px;
- font-size:15px;
- font-weight:bold;
- cursor:pointer;
-}
-.wide{grid-column:span 2}
-.panel{
- display:none;
- background:#191d1b;
- border:1px solid #08b486;
- border-radius:10px;
- padding:15px;
- margin-top:18px;
-}
-.panel.active{display:block}
-input,textarea,select{
- width:100%;
- padding:13px;
- margin:8px 0 15px;
- background:#080808;
- color:white;
- border:1px solid #777;
- border-radius:6px;
- font-size:16px;
-}
-textarea{min-height:80px}
-.item{
- border:1px solid #08b486;
- padding:12px;
- margin:10px 0;
- border-radius:8px;
- overflow-wrap:anywhere;
-}
-.actions{
- display:flex;
- gap:8px;
- margin-top:10px;
-}
-.actions button{flex:1}
-.delete{background:#bd3333}
+:root{--bg:#080a09;--panel:#171b19;--green:#08b486;--line:#079c75;--text:#f7f7f7;--muted:#aeb8b3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#050505;padding:20px 18px;border-bottom:1px solid #202522}
+header h1{font-size:24px;margin:0}.wrap{max-width:900px;margin:auto;padding:16px 12px 40px}
+.note{background:#17251f;border:1px solid #24694f;padding:12px;border-radius:10px;color:#d9f7e9;line-height:1.45;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:7px;background:var(--green);color:#fff;font-weight:800;letter-spacing:1px;padding:15px 10px;font-size:16px;text-shadow:1px 1px #222;cursor:pointer}
+button:active{filter:brightness(.85)}.wide{grid-column:1/-1}
+.panel{display:none;margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px}
+.panel.active{display:block}.panel h2{font-size:20px;margin:0 0 14px}
+label{display:block;color:#dce6e0;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:13px;background:#080b09;color:white;border:1px solid #68736c;border-radius:7px;font-size:16px}
+textarea{min-height:75px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{border:1px solid #268866;background:#202522;padding:12px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+.item strong{display:block;margin-bottom:6px}.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1;font-size:13px;padding:11px 5px}
+.secondary{background:#37443d}.danger{background:#b33b3b}.muted{color:var(--muted);font-size:13px;line-height:1.4}
+.status{margin-top:10px;color:#8ce7be;min-height:20px}
+@media(max-width:480px){.grid{gap:9px}button{font-size:14px}.row{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
-
-<header>GoLiveSports Admin</header>
-
-<div class="container">
-
-<div class="grid">
-<button onclick="openPanel('EVENTS')">EVENTS</button>
-<button onclick="openPanel('CATEGORIES')">CATEGORIES</button>
-
-<button onclick="openPanel('SPORTS')">SPORTS</button>
-<button onclick="openPanel('HIGHLIGHTS')">HIGHLIGHTS</button>
-
-<button onclick="openPanel('APP VERSION')">APP VERSION</button>
-<button onclick="openPanel('WHATSAPP')">WHATSAPP</button>
-
-<button onclick="openPanel('DOWNLOAD URL')">DOWNLOAD URL</button>
-<button onclick="openPanel('WEBSITE')">WEBSITE</button>
-
-<button onclick="openPanel('MESSAGE')">MESSAGE</button>
-<button onclick="openPanel('MESSAGE URL')">MESSAGE URL</button>
-
-<button onclick="openPanel('BANNER')">BANNER</button>
-<button onclick="openPanel('BANNER URL')">BANNER URL</button>
-
-<button onclick="openPanel('AD URL')">AD URL</button>
-<button onclick="openPanel('AD REPEAT')">AD REPEAT</button>
-
-<button onclick="openPanel('AD ENABLE')">AD ENABLE</button>
-<button onclick="openPanel('SOFASCORE')">SOFASCORE</button>
-
-<button class="wide" onclick="openPanel('SEND NOTIFICATION')">
-SEND NOTIFICATION
-</button>
-
-<button class="wide" onclick="openPanel('CATEGORY LOGOS')">
-CATEGORY LOGOS
-</button>
+<header><h1>GoLiveSports Admin</h1></header>
+<main class="wrap">
+<div class="note"><b>Admin interface – first setup stage.</b><br>
+This page is a local prototype. Items entered here are saved only in this browser on this phone. They are not yet sent to the public GoLiveSports app. Shared online updates and secure admin login will be connected in the next stage.</div>
+<div class="grid" id="menu">
+<button data-panel="events">EVENTS</button><button data-panel="categories">CATEGORIES</button>
+<button data-panel="sports">SPORTS</button><button data-panel="highlights">HIGHLIGHTS</button>
+<button data-panel="version">APP VERSION</button><button data-panel="whatsapp">WHATSAPP</button>
+<button data-panel="download">DOWNLOAD URL</button><button data-panel="website">WEBSITE</button>
+<button data-panel="message">MESSAGE</button><button data-panel="messageurl">MESSAGE URL</button>
+<button data-panel="banner">BANNER</button><button data-panel="bannerurl">BANNER URL</button>
+<button data-panel="adurl">AD URL</button><button data-panel="adrepeat">AD REPEAT</button>
+<button data-panel="adenable">AD ENABLE</button><button data-panel="scores">SOFASCORE</button>
+<button class="wide" data-panel="notifications">SEND NOTIFICATION</button>
+<button class="wide" data-panel="logos">CATEGORY LOGOS</button>
 </div>
-
-<section class="panel" id="panel">
-<h2 id="title"></h2>
-
-<div id="form"></div>
-
-<button style="width:100%" onclick="saveItem()">SAVE / ADD</button>
-
-<div id="items"></div>
-<p id="status"></p>
+<section id="editor" class="panel">
+<h2 id="panelTitle">Manage</h2>
+<div id="formArea"></div>
+<div class="status" id="status"></div>
 </section>
-
-</div>
-
+</main>
 <script>
-
+const definitions={
+ events:{title:"Events",fields:[["Event name","name"],["Sport / category","category"],["Home team","home"],["Away team","away"],["Start time","time"],["Home logo URL","homeLogo"],["Away logo URL","awayLogo"]],list:true},
+ categories:{title:"Categories",fields:[["Category name","name"],["Category logo URL","logo"]],list:true},
+ sports:{title:"Sports",fields:[["Sport name","name"],["Logo URL","logo"]],list:true},
+ highlights:{title:"Highlights",fields:[["Title","name"],["Video / highlights URL","url"]],list:true},
+ version:{title:"App version",fields:[["Version number","value"]]},
+ whatsapp:{title:"WhatsApp",fields:[["WhatsApp channel URL","url"]]},
+ download:{title:"Download URL",fields:[["Download URL","url"]]},
+ website:{title:"Website",fields:[["Website URL","url"]]},
+ message:{title:"Message",fields:[["Message text","value","textarea"]]},
+ messageurl:{title:"Message URL",fields:[["Message URL","url"]]},
+ banner:{title:"Banner",fields:[["Banner title","name"],["Image URL","image"]],list:true},
+ bannerurl:{title:"Banner URL",fields:[["Banner URL","url"]]},
+ adurl:{title:"Ad URL",fields:[["Advertisement URL","url"]]},
+ adrepeat:{title:"Ad repeat",fields:[["Repeat interval","value"]]},
+ adenable:{title:"Ad enable",fields:[["Enable ads (yes/no)","value"]]},
+ scores:{title:"SofaScore",fields:[["Scores source URL","url"]]},
+ notifications:{title:"Send notification",fields:[["Notification title","name"],["Notification message","value","textarea"]]},
+ logos:{title:"Category logos",fields:[["Category name","name"],["Logo URL","logo"]],list:true}
+};
 let current="";
-let database=JSON.parse(
-localStorage.getItem("GoLiveSportsAdmin")||"{}"
-);
-
-const fields={
-"EVENTS":["Event Name","Category","Home Team","Away Team","Match Time","Home Logo URL","Away Logo URL"],
-"CATEGORIES":["Category Name","Category Logo URL"],
-"SPORTS":["Sport Name","Logo URL"],
-"HIGHLIGHTS":["Title","Video URL"],
-"APP VERSION":["Version"],
-"WHATSAPP":["WhatsApp Channel URL"],
-"DOWNLOAD URL":["Download URL"],
-"WEBSITE":["Website URL"],
-"MESSAGE":["Message"],
-"MESSAGE URL":["Message URL"],
-"BANNER":["Banner Title","Image URL"],
-"BANNER URL":["Banner URL"],
-"AD URL":["Advertisement URL"],
-"AD REPEAT":["Repeat Interval"],
-"AD ENABLE":["Yes / No"],
-"SOFASCORE":["SofaScore URL"],
-"SEND NOTIFICATION":["Notification Title","Notification Message"],
-"CATEGORY LOGOS":["Category Name","Logo URL"]
-};
-
-function openPanel(name){
-
-current=name;
-
-document.getElementById("panel").classList.add("active");
-
-document.getElementById("title").innerText=name;
-
-let form=document.getElementById("form");
-
-form.innerHTML="";
-
-fields[name].forEach((field,i)=>{
-
-let input=document.createElement(
-field.toLowerCase().includes("message")?"textarea":"input"
-);
-
-input.placeholder=field;
-input.id="field"+i;
-
-form.appendChild(input);
-
-});
-
-renderItems();
-
-document.getElementById("panel").scrollIntoView();
-
+const storeKey="gls_admin_prototype_v1";
+const data=JSON.parse(localStorage.getItem(storeKey)||"{}");
+function save(){localStorage.setItem(storeKey,JSON.stringify(data))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));
+function openPanel(key){
+ current=key;const d=definitions[key];document.getElementById("editor").classList.add("active");
+ document.getElementById("panelTitle").textContent=d.title;document.getElementById("status").textContent="";
+ const area=document.getElementById("formArea");
+ area.innerHTML=d.fields.map(([label,id,type])=>`<label>${esc(label)}</label>${type==="textarea"?`<textarea id="f_${id}"></textarea>`:`<input id="f_${id}" ${id.toLowerCase().includes("url")||["logo","image","url"].includes(id)?"type=url":"type=text"} placeholder="${esc(label)}">`}`).join("")+
+ `<button style="width:100%;margin-top:14px" id="saveBtn">${d.list?"ADD ITEM":"SAVE"}</button>`+
+ (d.list?`<div id="items"></div>`:"");
+ document.getElementById("saveBtn").onclick=saveItem;
+ if(d.list)renderItems();
+ document.getElementById("editor").scrollIntoView({behavior:"smooth"});
 }
-
+function readForm(){const o={};definitions[current].fields.forEach(([l,id])=>o[id]=document.getElementById("f_"+id).value.trim());return o}
 function saveItem(){
-
-let values={};
-
-fields[current].forEach((field,i)=>{
-
-values[field]=document.getElementById("field"+i).value.trim();
-
-});
-
-if(Object.values(values).some(v=>!v)){
-alert("Please complete all fields");
-return;
+ const d=definitions[current],o=readForm();
+ if(d.fields.some(([l,id])=>!o[id])){document.getElementById("status").textContent="Please complete the fields first.";return}
+ if(d.list){(data[current]??=[]).push(o);renderItems()}else{data[current]=o;document.getElementById("status").textContent="Saved on this device."}
+ save();d.fields.forEach(([l,id])=>document.getElementById("f_"+id).value="");
 }
-
-if(!database[current])database[current]=[];
-
-database[current].push(values);
-
-localStorage.setItem(
-"GoLiveSportsAdmin",
-JSON.stringify(database)
-);
-
-document.getElementById("form").innerHTML="";
-
-fields[current].forEach((field,i)=>{
-
-let input=document.createElement(
-field.toLowerCase().includes("message")?"textarea":"input"
-);
-
-input.placeholder=field;
-input.id="field"+i;
-
-document.getElementById("form").appendChild(input);
-
-});
-
-renderItems();
-
-document.getElementById("status").innerText="Saved successfully!";
-}
-
 function renderItems(){
-
-let box=document.getElementById("items");
-
-box.innerHTML="";
-
-(database[current]||[]).forEach((item,index)=>{
-
-let div=document.createElement("div");
-
-div.className="item";
-
-div.innerHTML=
-Object.entries(item).map(([k,v])=>
-"<b>"+k+":</b> "+v
-).join("<br>");
-
-let del=document.createElement("button");
-
-del.className="delete";
-del.innerText="DELETE";
-
-del.onclick=()=>{
-
-database[current].splice(index,1);
-
-localStorage.setItem(
-"GoLiveSportsAdmin",
-JSON.stringify(database)
-);
-
-renderItems();
-
-};
-
-div.appendChild(del);
-
-box.appendChild(div);
-
-});
-
+ const box=document.getElementById("items");box.innerHTML=(data[current]||[]).map((o,i)=>`<div class="item"><strong>${esc(o.name||o.category||"Item "+(i+1))}</strong>${Object.entries(o).map(([k,v])=>`<div>${esc(k)}: ${esc(v)}</div>`).join("")}<div class="actions"><button class="danger" data-delete="${i}">DELETE</button></div></div>`).join("");
+ box.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{data[current].splice(+b.dataset.delete,1);save();renderItems()});
 }
-
 </script>
-
-</body>
-</html>
+</body></html>
