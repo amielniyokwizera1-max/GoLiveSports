@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+<title>GoLiveSports Admin</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#080808;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#000;
+ padding:22px 18px;
+ font-size:24px;
+ font-weight:bold;
+}
+.container{padding:15px}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+button{
+ background:#08b486;
+ color:white;
+ border:0;
+ border-radius:7px;
+ padding:17px 8px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.wide{grid-column:span 2}
+.panel{
+ display:none;
+ background:#191d1b;
+ border:1px solid #08b486;
+ border-radius:10px;
+ padding:15px;
+ margin-top:18px;
+}
+.panel.active{display:block}
+input,textarea,select{
+ width:100%;
+ padding:13px;
+ margin:8px 0 15px;
+ background:#080808;
+ color:white;
+ border:1px solid #777;
+ border-radius:6px;
+ font-size:16px;
+}
+textarea{min-height:80px}
+.item{
+ border:1px solid #08b486;
+ padding:12px;
+ margin:10px 0;
+ border-radius:8px;
+ overflow-wrap:anywhere;
+}
+.actions{
+ display:flex;
+ gap:8px;
+ margin-top:10px;
+}
+.actions button{flex:1}
+.delete{background:#bd3333}
+</style>
+</head>
+
+<body>
+
+<header>GoLiveSports Admin</header>
+
+<div class="container">
+
+<div class="grid">
+<button onclick="openPanel('EVENTS')">EVENTS</button>
+<button onclick="openPanel('CATEGORIES')">CATEGORIES</button>
+
+<button onclick="openPanel('SPORTS')">SPORTS</button>
+<button onclick="openPanel('HIGHLIGHTS')">HIGHLIGHTS</button>
+
+<button onclick="openPanel('APP VERSION')">APP VERSION</button>
+<button onclick="openPanel('WHATSAPP')">WHATSAPP</button>
+
+<button onclick="openPanel('DOWNLOAD URL')">DOWNLOAD URL</button>
+<button onclick="openPanel('WEBSITE')">WEBSITE</button>
+
+<button onclick="openPanel('MESSAGE')">MESSAGE</button>
+<button onclick="openPanel('MESSAGE URL')">MESSAGE URL</button>
+
+<button onclick="openPanel('BANNER')">BANNER</button>
+<button onclick="openPanel('BANNER URL')">BANNER URL</button>
+
+<button onclick="openPanel('AD URL')">AD URL</button>
+<button onclick="openPanel('AD REPEAT')">AD REPEAT</button>
+
+<button onclick="openPanel('AD ENABLE')">AD ENABLE</button>
+<button onclick="openPanel('SOFASCORE')">SOFASCORE</button>
+
+<button class="wide" onclick="openPanel('SEND NOTIFICATION')">
+SEND NOTIFICATION
+</button>
+
+<button class="wide" onclick="openPanel('CATEGORY LOGOS')">
+CATEGORY LOGOS
+</button>
+</div>
+
+<section class="panel" id="panel">
+<h2 id="title"></h2>
+
+<div id="form"></div>
+
+<button style="width:100%" onclick="saveItem()">SAVE / ADD</button>
+
+<div id="items"></div>
+<p id="status"></p>
+</section>
+
+</div>
+
+<script>
+
+let current="";
+let database=JSON.parse(
+localStorage.getItem("GoLiveSportsAdmin")||"{}"
+);
+
+const fields={
+"EVENTS":["Event Name","Category","Home Team","Away Team","Match Time","Home Logo URL","Away Logo URL"],
+"CATEGORIES":["Category Name","Category Logo URL"],
+"SPORTS":["Sport Name","Logo URL"],
+"HIGHLIGHTS":["Title","Video URL"],
+"APP VERSION":["Version"],
+"WHATSAPP":["WhatsApp Channel URL"],
+"DOWNLOAD URL":["Download URL"],
+"WEBSITE":["Website URL"],
+"MESSAGE":["Message"],
+"MESSAGE URL":["Message URL"],
+"BANNER":["Banner Title","Image URL"],
+"BANNER URL":["Banner URL"],
+"AD URL":["Advertisement URL"],
+"AD REPEAT":["Repeat Interval"],
+"AD ENABLE":["Yes / No"],
+"SOFASCORE":["SofaScore URL"],
+"SEND NOTIFICATION":["Notification Title","Notification Message"],
+"CATEGORY LOGOS":["Category Name","Logo URL"]
+};
+
+function openPanel(name){
+
+current=name;
+
+document.getElementById("panel").classList.add("active");
+
+document.getElementById("title").innerText=name;
+
+let form=document.getElementById("form");
+
+form.innerHTML="";
+
+fields[name].forEach((field,i)=>{
+
+let input=document.createElement(
+field.toLowerCase().includes("message")?"textarea":"input"
+);
+
+input.placeholder=field;
+input.id="field"+i;
+
+form.appendChild(input);
+
+});
+
+renderItems();
+
+document.getElementById("panel").scrollIntoView();
+
+}
+
+function saveItem(){
+
+let values={};
+
+fields[current].forEach((field,i)=>{
+
+values[field]=document.getElementById("field"+i).value.trim();
+
+});
+
+if(Object.values(values).some(v=>!v)){
+alert("Please complete all fields");
+return;
+}
+
+if(!database[current])database[current]=[];
+
+database[current].push(values);
+
+localStorage.setItem(
+"GoLiveSportsAdmin",
+JSON.stringify(database)
+);
+
+document.getElementById("form").innerHTML="";
+
+fields[current].forEach((field,i)=>{
+
+let input=document.createElement(
+field.toLowerCase().includes("message")?"textarea":"input"
+);
+
+input.placeholder=field;
+input.id="field"+i;
+
+document.getElementById("form").appendChild(input);
+
+});
+
+renderItems();
+
+document.getElementById("status").innerText="Saved successfully!";
+}
+
+function renderItems(){
+
+let box=document.getElementById("items");
+
+box.innerHTML="";
+
+(database[current]||[]).forEach((item,index)=>{
+
+let div=document.createElement("div");
+
+div.className="item";
+
+div.innerHTML=
+Object.entries(item).map(([k,v])=>
+"<b>"+k+":</b> "+v
+).join("<br>");
+
+let del=document.createElement("button");
+
+del.className="delete";
+del.innerText="DELETE";
+
+del.onclick=()=>{
+
+database[current].splice(index,1);
+
+localStorage.setItem(
+"GoLiveSportsAdmin",
+JSON.stringify(database)
+);
+
+renderItems();
+
+};
+
+div.appendChild(del);
+
+box.appendChild(div);
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
