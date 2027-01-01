@@ -222,5 +222,13 @@ document.getElementById("installBtn").addEventListener("click",async()=>{
 render();
 </script>
 
-</body>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("GoLiveSports installed"))
+      .catch(error => console.log(error));
+  });
+}
+</script></body>
 </html>
