@@ -1,6 +1,7 @@
 {
   "name": "GoLiveSports",
   "short_name": "GoLiveSports",
+  "description": "GoLiveSports - Your world of sports. Follow live matches, discover sports channels and enjoy sports entertainment.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
