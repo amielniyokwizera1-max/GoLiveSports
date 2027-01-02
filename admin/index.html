@@ -3,110 +3,138 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GoLiveSports Admin</title>
 <style>
-body{margin:0;font-family:Arial;background:#071827;color:#fff;padding:16px}
-h1{font-size:23px}label{font-weight:bold}
-select,input{width:100%;box-sizing:border-box;padding:14px;margin:8px 0 16px;
-border:0;border-radius:11px;font-size:16px}
-button{width:100%;padding:15px;border:0;border-radius:11px;
-background:#06b6d4;font-weight:bold;font-size:16px;margin:6px 0}
-.item{background:#102a43;padding:13px;border-radius:12px;margin:10px 0}
-.del{background:#ef4444;color:#fff;width:auto;padding:9px 14px}
+body{margin:0;font-family:Arial;background:#071827;color:#fff}
+header{background:#0b2239;padding:18px;text-align:center}
+h1{margin:0;font-size:23px}main{padding:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:12px;padding:15px;background:#06b6d4;
+font-weight:bold;font-size:15px}
+.menu{padding:28px 8px;background:#102a43;color:#fff}
+.add{width:100%;background:#22c55e;margin-bottom:14px}
+.back{background:#334155;color:#fff;margin-bottom:14px}
+.row{background:#102a43;border-radius:14px;padding:15px;margin:11px 0}
+.row b{font-size:17px}.actions{display:flex;gap:8px;margin-top:12px}
+.actions button{flex:1;padding:12px}
+.open{background:#06b6d4}.edit{background:#facc15}.del{background:#ef4444;color:#fff}
 small{color:#b6c6d6;word-break:break-all}
+input,select{width:100%;box-sizing:border-box;padding:14px;margin:8px 0 15px;
+border:0;border-radius:11px;font-size:16px}
 </style></head><body>
-<h1>⚽ GoLiveSports Admin</h1>
-
-<label>Shira hehe?</label>
-<select id="type" onchange="changeType()">
-<option value="categories">📺 Category Channel</option>
-<option value="sports">🏆 Sport Channel</option>
-<option value="events">🔴 Live Event / Match</option>
-</select>
-
-<label id="placeLabel">Category</label>
-<select id="place"></select>
-
-<label id="nameLabel">Channel name</label>
-<input id="name" placeholder="Urugero: beIN Sports 1">
-
-<label>Stream link (.m3u8)</label>
-<input id="url" placeholder="https://.../stream.m3u8">
-
-<button onclick="save()">➕ ADD / SAVE</button>
-<button onclick="load()" style="background:#facc15">🔄 REFRESH LIST</button>
-
-<h2>Ivyo wasizemwo</h2>
-<div id="list">Loading...</div>
+<header><h1>⚽ GoLiveSports Admin</h1></header>
+<main id="app"></main>
 
 <script>
 const BASE="https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app/golive2";
-const categories=["Europe","England","France","Spain","Italy","Germany","Portugal",
+const preset={
+categories:["Europe","England","France","Spain","Italy","Germany","Portugal",
 "Netherlands","Belgium","Turkey","USA","Canada","Mexico","Brazil","Argentina",
 "Colombia","India","Pakistan","Bangladesh","Saudi Arabia","UAE","Qatar","America",
 "Asia","Movies","Kids","News","Music","Radio FM","Africa","Burundi","Rwanda",
 "Tanzania","Kenya","Uganda","DR Congo","South Africa","Nigeria","Ghana","Cameroon",
-"Senegal","Morocco","Egypt","Algeria"];
-const sports=["Football","Basketball","Tennis","Cricket","Rugby","Volleyball",
-"Handball","Ice Hockey","Boxing","WWE","Formula 1","MotoGP","Golf","Table Tennis",
-"Badminton","UFC / MMA","Baseball","American Football","Cycling","Swimming"];
+"Senegal","Morocco","Egypt","Algeria"],
+sports:["Football","Basketball","Tennis","Cricket","Rugby","Volleyball","Handball",
+"Ice Hockey","Boxing","WWE","Formula 1","MotoGP","Golf","Table Tennis","Badminton",
+"UFC / MMA","Baseball","American Football","Cycling","Swimming"]
+};
+let data={},type="",place="",channelId="",channelName="";
+const app=document.getElementById("app");
+const esc=s=>String(s||"").replace(/'/g,"\\'");
 
-function changeType(){
- const t=document.getElementById("type").value;
- const place=document.getElementById("place");
- document.getElementById("placeLabel").textContent=
-  t==="categories"?"Category":t==="sports"?"Sport":"Sport ya match";
- document.getElementById("nameLabel").textContent=
-  t==="events"?"Match name":"Channel name";
- document.getElementById("name").placeholder=
-  t==="events"?"Urugero: Real Madrid vs Barcelona":"Urugero: beIN Sports 1";
- const items=t==="categories"?categories:sports;
- place.innerHTML=items.map(x=>`<option>${x}</option>`).join("");
+async function load(){data=await fetch(BASE+".json").then(r=>r.json()).catch(()=>null)||{}}
+async function api(path,method="GET",body){
+ let r=await fetch(`${BASE}/${path}.json`,{method,
+ body:body?JSON.stringify(body):undefined});
+ if(!r.ok)alert("Firebase yanse: "+r.status);
+ await load();return r;
 }
-async function save(){
- const type=document.getElementById("type").value;
- const place=document.getElementById("place").value;
- const name=document.getElementById("name").value.trim();
- const url=document.getElementById("url").value.trim();
- if(!name||!url)return alert("Shiramwo name na stream link");
- let path,data;
- if(type==="events"){
-  path=`${BASE}/events.json`;
-  data={name,sport:place,url};
- }else{
-  path=`${BASE}/${type}/${encodeURIComponent(place)}/channels.json`;
-  data=type==="categories"?{name,category:place,url}:{name,sport:place,url};
- }
- let r=await fetch(path,{method:"POST",body:JSON.stringify(data)});
- if(!r.ok)return alert("Firebase yanse: "+r.status);
- alert("Vyashizwemwo ✅");
- document.getElementById("name").value="";
- document.getElementById("url").value="";
- load();
+function home(){
+ app.innerHTML=`<div class="grid">
+ <button class="menu" onclick="openType('events')">🔴<br><br>EVENTS</button>
+ <button class="menu" onclick="openType('categories')">📺<br><br>CATEGORIES</button>
+ <button class="menu" onclick="openType('sports')">🏆<br><br>SPORTS</button>
+ <button class="menu" onclick="alert('Channels ziri muri Categories na Sports')">📡<br><br>CHANNELS</button>
+ <button class="menu" onclick="openType('events')">⚽<br><br>LIVE MATCHES</button>
+ <button class="menu" onclick="location.reload()">🔄<br><br>REFRESH</button>
+ </div>`;
 }
-async function load(){
- const box=document.getElementById("list");
- let data=await fetch(BASE+".json").then(r=>r.json()).catch(()=>null)||{};
- let html="";
- for(const type of ["categories","sports"]){
-  for(const [place,obj] of Object.entries(data[type]||{})){
-   for(const [id,c] of Object.entries(obj.channels||{})){
-    html+=`<div class="item"><b>📺 ${c.name}</b><br>
-    <small>${place} • ${c.url}</small><br>
-    <button class="del" onclick="del('${type}/${encodeURIComponent(place)}/channels/${id}')">
-    Delete</button></div>`;
-   }
-  }
- }
- for(const [id,e] of Object.entries(data.events||{})){
-  html+=`<div class="item"><b>🔴 ${e.name}</b><br>
-  <small>${e.sport||""} • ${e.url}</small><br>
-  <button class="del" onclick="del('events/${id}')">Delete</button></div>`;
- }
- box.innerHTML=html||"Nta channel irashirwamwo";
+async function openType(t){
+ type=t;await load();
+ if(t==="events")return eventsPage();
+ let names=[...new Set([...preset[t],...Object.keys(data[t]||{})])];
+ app.innerHTML=`<button class="back" onclick="home()">← BACK</button>
+ <h2>${t==="categories"?"📺 Categories":"🏆 Sports"}</h2>
+ <button class="add" onclick="addPlace()">➕ ADD NEW ${t==="categories"?"CATEGORY":"SPORT"}</button>
+ ${names.map(n=>{
+  let count=Object.keys(data[t]?.[n]?.channels||{}).length;
+  return `<div class="row"><b>${n}</b><br><small>${count} channels</small>
+  <div class="actions">
+  <button class="open" onclick="openPlace('${esc(n)}')">Open</button>
+  <button class="del" onclick="deletePlace('${esc(n)}')">Delete</button>
+  </div></div>`}).join("")}`;
 }
-async function del(path){
- if(!confirm("Usibe koko?"))return;
- await fetch(`${BASE}/${path}.json`,{method:"DELETE"});
- load();
+async function addPlace(){
+ let name=prompt("Izina rishasha:");if(!name)return;
+ await api(`${type}/${encodeURIComponent(name)}`,"PUT",{name,channels:{}});
+ openType(type);
 }
-changeType();load();
-</script></body></html>
+async function deletePlace(name){
+ if(!confirm("Usibe "+name+" na channels zayo?"))return;
+ await api(`${type}/${encodeURIComponent(name)}`,"DELETE");openType(type);
+}
+async function openPlace(name){
+ place=name;await load();
+ let channels=data[type]?.[place]?.channels||{};
+ app.innerHTML=`<button class="back" onclick="openType('${type}')">← BACK</button>
+ <h2>${place}</h2>
+ <button class="add" onclick="addChannel()">➕ ADD NEW CHANNEL</button>
+ ${Object.entries(channels).map(([id,c])=>`
+ <div class="row"><b>📺 ${c.name}</b><br>
+ <small>${Object.keys(c.links||{}).length} links</small>
+ <div class="actions">
+ <button class="open" onclick="openChannel('${id}','${esc(c.name)}')">Open</button>
+ <button class="edit" onclick="editChannel('${id}','${esc(c.name)}')">Edit</button>
+ <button class="del" onclick="deleteChannel('${id}')">Delete</button>
+ </div></div>`).join("")||"<p>Nta channel irimwo</p>"}`;
+}
+async function addChannel(){
+ let name=prompt("Channel name:");if(!name)return;
+ let obj=type==="categories"?{name,category:place,links:{}}:{name,sport:place,links:{}};
+ await api(`${type}/${encodeURIComponent(place)}/channels`,"POST",obj);
+ openPlace(place);
+}
+async function editChannel(id,old){
+ let name=prompt("Channel name:",old);if(!name)return;
+ await api(`${type}/${encodeURIComponent(place)}/channels/${id}`,"PATCH",{name});
+ openPlace(place);
+}
+async function deleteChannel(id){
+ if(!confirm("Usibe iyi channel?"))return;
+ await api(`${type}/${encodeURIComponent(place)}/channels/${id}`,"DELETE");
+ openPlace(place);
+}
+async function openChannel(id,name){
+ channelId=id;channelName=name;await load();
+ let c=data[type]?.[place]?.channels?.[id]||{};
+ app.innerHTML=`<button class="back" onclick="openPlace('${esc(place)}')">← BACK</button>
+ <h2>📺 ${name}</h2>
+ <button class="add" onclick="addLink()">➕ ADD NEW LINK</button>
+ ${Object.entries(c.links||{}).map(([lid,l])=>`
+ <div class="row"><b>🔗 ${l.name||"Link"}</b><br><small>${l.url}</small>
+ <div class="actions">
+ <button class="edit" onclick="editLink('${lid}','${esc(l.name)}','${esc(l.url)}')">Edit</button>
+ <button class="del" onclick="deleteLink('${lid}')">Delete</button>
+ </div></div>`).join("")||"<p>Nta link irimwo</p>"}`;
+}
+function channelPath(){return `${type}/${encodeURIComponent(place)}/channels/${channelId}`}
+async function addLink(){
+ let name=prompt("Link name:","Server 1");if(!name)return;
+ let url=prompt("Stream link (.m3u8):");if(!url)return;
+ await api(`${channelPath()}/links`,"POST",{name,url});
+ await api(channelPath(),"PATCH",{url});
+ openChannel(channelId,channelName);
+}
+async function editLink(id,name,url){
+ name=prompt("Link name:",name);if(!name)return;
+ url=prompt("Stream link:",url);if(!url)return;
+ await api(`${channelPath()}/links/${id}`,"PUT",{name,url});
+ await api(channelPath(),"PATCH",{url});
