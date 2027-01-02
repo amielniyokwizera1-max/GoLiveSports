@@ -1,117 +1,110 @@
 <!DOCTYPE html><html><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin GoLiveSports</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#071827;color:#fff}
-header{padding:18px;font-size:22px;font-weight:bold;background:#0b2239;border-bottom:2px solid #06b6d4}
-main{padding:14px 14px 90px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-button{background:linear-gradient(135deg,#06b6d4,#0284c7);color:#fff;border:0;border-radius:12px;padding:17px 6px;font-weight:bold}
-.full{grid-column:1/3}input,select,textarea{width:100%;background:#0d2b45;color:#fff;border:1px solid #155e7a;border-radius:11px;padding:15px;margin:7px 0 15px;font-size:16px}
-.row{border:1px solid #155e7a;border-radius:14px;padding:14px;margin:11px 0;background:#102a43}
-.actions{display:flex;gap:8px;margin-top:11px}.actions button{flex:1;padding:12px}
-.del{background:#dc2626}.edit{background:#facc15;color:#111}
-.bottom{position:fixed;left:12px;right:12px;bottom:12px;width:calc(100% - 24px);background:#16a34a}
-.back{background:#1e3a52;margin-bottom:14px}small{color:#a8c5d6;word-break:break-all}
-.top{display:flex;gap:10px}.top button{height:52px;margin-top:7px}
+<title>Admin GoLiveSports</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#050505;color:#fff}
+header{padding:18px;font-size:22px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px}
+button{background:#079b78;color:#fff;border:0;border-radius:5px;padding:18px 8px;font-weight:bold}
+.panel{display:none;padding:14px}.panel.on{display:block}
+input,select,textarea{width:100%;padding:15px;margin:7px 0;background:#111;color:#fff;border:1px solid #079b78;border-radius:6px}
+.card{border:1px solid #079b78;border-radius:12px;padding:12px;margin:10px 0;background:#0b0b0b}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
+.row img{width:48px;height:48px;object-fit:contain}.team{flex:1}
+.small{color:#aaa;font-size:13px}.red{background:#b91c1c}.dark{background:#222;border:1px solid #079b78}
+#loading{display:none;text-align:center;font-size:42px;color:#079b78;padding:35px}
+.addBtn{position:sticky;bottom:0;width:100%}
 </style></head><body>
 <header id="title">Admin GoLiveSports</header>
-<main id="app"><div class="grid">
-<button onclick="eventsPage()">EVENTS</button>
-<button onclick="openType('categories')">CATEGORIES</button>
-<button onclick="openType('sports')">SPORTS</button>
-<button onclick="highlightsPage()">HIGHLIGHTS</button>
-<button onclick="setting('appVersion','App Version')">APP VERSION</button>
-<button onclick="setting('whatsapp','WhatsApp Link')">WHATSAPP</button>
-<button onclick="setting('downloadUrl','Download Url')">DOWNLOAD URL</button>
-<button onclick="setting('website','Telegram Link')">WEBSITE</button>
-<button onclick="setting('message','Message')">MESSAGE</button>
-<button onclick="setting('messageUrl','Message Url')">MESSAGE URL</button>
-<button onclick="setting('banner','Banner')">BANNER</button>
-<button onclick="setting('bannerUrl','Banner Url')">BANNER URL</button>
-<button onclick="setting('adUrl','Ad Url')">AD URL</button>
-<button onclick="setting('adRepeat','Ad Repeat')">AD REPEAT</button>
-<button onclick="setting('adEnable','Ad Enable')">AD ENABLE</button>
-<button onclick="sofascorePage()">SOFASCORE</button>
-<button class="full" onclick="notificationPage()">SEND NOTIFICATION</button>
-<button class="full" onclick="catLogosPage()">CAT LOGOS</button>
-</div></main>
-<script>
-var BASE="https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app/golive2";
-var data={},type="",place="",channelId="",channelName="",sofaMatches=[];
-var app=document.getElementById("app");
-var cats=["Europe","England","France","Spain","Italy","Germany","Portugal","Netherlands","Belgium","Turkey","USA","Canada","Mexico","Brazil","Argentina","Colombia","India","Pakistan","Bangladesh","Saudi Arabia","UAE","Qatar","America","Asia","Movies","Kids","News","Music","Radio FM","Africa","Burundi","Rwanda","Tanzania","Kenya","Uganda","DR Congo","South Africa","Nigeria","Ghana","Cameroon","Senegal","Morocco","Egypt","Algeria"];
-var sports=["Football","Basketball","Tennis","Cricket","Rugby","Volleyball","Handball","Ice Hockey","Boxing","WWE","Formula 1","MotoGP","Golf","Table Tennis","Badminton","UFC / MMA","Baseball","American Football","Cycling","Swimming"];
-function esc(s){return String(s||"").replace(/'/g,"\\'")}
-function load(){return fetch(BASE+".json").then(function(r){return r.json()}).then(function(x){data=x||{}}).catch(function(){data={}})}
-function api(p,m,b){return fetch(BASE+"/"+p+".json",{method:m,body:b?JSON.stringify(b):undefined}).then(function(r){if(!r.ok)alert("Firebase yanse "+r.status);return load()})}
-function setTitle(t){document.getElementById("title").textContent=t}
-function home(){location.href=location.pathname+"?v=19"}
-function filterRows(q){q=q.toLowerCase();document.querySelectorAll(".row").forEach(function(r){r.style.display=r.textContent.toLowerCase().indexOf(q)>-1?"":"none"})}
-function setting(k,label){load().then(function(){var v=prompt(label,(data.settings||{})[k]||"");if(v===null)return;var o={};o[k]=v;api("settings","PATCH",o).then(function(){alert("UPDATE OK")})})}
-function openType(t){type=t;setTitle(t);load().then(function(){
- var names=(t==="categories"?cats:sports).slice();
- Object.keys(data[t]||{}).forEach(function(n){if(names.indexOf(n)<0)names.push(n)});
- var h='<button class="back" onclick="home()">BACK</button><input placeholder="Search" oninput="filterRows(this.value)">';
- names.forEach(function(n){var c=Object.keys(((data[t]||{})[n]||{}).channels||{}).length;
- h+='<div class="row"><b>'+n+'</b><br><small>'+c+' channels</small><div class="actions"><button onclick="openPlace(\''+esc(n)+'\')">Open</button><button class="del" onclick="deletePlace(\''+esc(n)+'\')">Delete</button></div></div>'});
- h+='<button class="bottom" onclick="addPlace()">ADD NEW</button>';app.innerHTML=h})}
-function addPlace(){var n=prompt("Izina:");if(n)api(type+"/"+encodeURIComponent(n),"PUT",{name:n}).then(function(){openType(type)})}
-function deletePlace(n){if(confirm("Usibe "+n+"?"))api(type+"/"+encodeURIComponent(n),"DELETE").then(function(){openType(type)})}
-function openPlace(n){place=n;setTitle(n);load().then(function(){
- var ch=(((data[type]||{})[place]||{}).channels)||{};
- var h='<button class="back" onclick="openType(\''+type+'\')">BACK</button><input placeholder="Search" oninput="filterRows(this.value)">';
- Object.keys(ch).forEach(function(id){h+='<div class="row"><b>'+ch[id].name+'</b><br><small>'+Object.keys(ch[id].links||{}).length+' links</small><div class="actions"><button onclick="openChannel(\''+id+'\',\''+esc(ch[id].name)+'\')">Open</button><button class="edit" onclick="editChannel(\''+id+'\',\''+esc(ch[id].name)+'\')">Edit</button><button class="del" onclick="deleteChannel(\''+id+'\')">Delete</button></div></div>'});
- if(!Object.keys(ch).length)h+="<p>Nta channel</p>";
- h+='<button class="bottom" onclick="addChannel()">ADD NEW CHANNEL</button>';app.innerHTML=h})}
-function addChannel(){var n=prompt("Channel name:");if(!n)return;var o={name:n,links:{}};if(type==="categories")o.category=place;else o.sport=place;api(type+"/"+encodeURIComponent(place)+"/channels","POST",o).then(function(){openPlace(place)})}
-function editChannel(id,old){var n=prompt("Channel name:",old);if(n)api(type+"/"+encodeURIComponent(place)+"/channels/"+id,"PATCH",{name:n}).then(function(){openPlace(place)})}
-function deleteChannel(id){if(confirm("Usibe channel?"))api(type+"/"+encodeURIComponent(place)+"/channels/"+id,"DELETE").then(function(){openPlace(place)})}
-function cpath(){return type+"/"+encodeURIComponent(place)+"/channels/"+channelId}
-function openChannel(id,name){channelId=id;channelName=name;setTitle(name);load().then(function(){
- var c=((((data[type]||{})[place]||{}).channels)||{})[id]||{};var links=c.links||{};
- var h='<button class="back" onclick="openPlace(\''+esc(place)+'\')">BACK</button>';
- Object.keys(links).forEach(function(lid){h+='<div class="row"><b>'+(links[lid].name||"Link")+'</b><br><small>'+links[lid].url+'</small><div class="actions"><button class="edit" onclick="editLink(\''+lid+'\',\''+esc(links[lid].name)+'\',\''+esc(links[lid].url)+'\')">Edit</button><button class="del" onclick="deleteLink(\''+lid+'\')">Delete</button></div></div>'});
- if(!Object.keys(links).length)h+="<p>Nta link</p>";
- h+='<button class="bottom" onclick="addLink()">ADD NEW LINK</button>';app.innerHTML=h})}
-function addLink(){var n=prompt("Link name:","Server 1");if(!n)return;var u=prompt("Stream link:");if(!u)return;api(cpath()+"/links","POST",{name:n,url:u}).then(function(){return api(cpath(),"PATCH",{url:u})}).then(function(){openChannel(channelId,channelName)})}
-function editLink(id,n,u){n=prompt("Link name:",n);if(!n)return;u=prompt("Stream link:",u);if(!u)return;api(cpath()+"/links/"+id,"PUT",{name:n,url:u}).then(function(){return api(cpath(),"PATCH",{url:u})}).then(function(){openChannel(channelId,channelName)})}
-function deleteLink(id){if(confirm("Usibe link?"))api(cpath()+"/links/"+id,"DELETE").then(function(){openChannel(channelId,channelName)})}
-function eventsPage(){setTitle("Events");load().then(function(){
- var ev=data.events||{};var h='<button class="back" onclick="home()">BACK</button><input placeholder="Search" oninput="filterRows(this.value)">';
- Object.keys(ev).forEach(function(id){h+='<div class="row"><small>'+(ev[id].sport||"")+' | '+(ev[id].league||"")+'</small><h3>'+ev[id].name+'</h3><small>'+(ev[id].time||"")+'</small><div class="actions"><button class="edit" onclick="editEvent(\''+id+'\',\''+esc(ev[id].name)+'\')">Edit</button><button class="del" onclick="deleteEvent(\''+id+'\')">Delete</button></div></div>'});
- if(!Object.keys(ev).length)h+="<p>Nta event</p>";
- h+='<button class="bottom" onclick="addEvent()">ADD NEW EVENT</button>';app.innerHTML=h})}
-function addEvent(){var n=prompt("Match name:");if(!n)return;var s=prompt("Sport:","Football")||"Football";var u=prompt("Stream link:")||"";api("events","POST",{name:n,sport:s,url:u}).then(eventsPage)}
-function editEvent(id,old){var n=prompt("Match name:",old);if(!n)return;var u=prompt("Stream link:")||"";api("events/"+id,"PATCH",{name:n,url:u}).then(eventsPage)}
-function deleteEvent(id){if(confirm("Usibe event?"))api("events/"+id,"DELETE").then(eventsPage)}
-function sofascorePage(){setTitle("Sofascore");
- var list=["football","basketball","tennis","ice-hockey","handball","volleyball","baseball","american-football","mma","cricket","rugby"];
- var h='<button class="back" onclick="home()">BACK</button><label>Api</label><div class="top"><input value="https://www.sofascore.com"><button onclick="loadSofa()">REFRESH</button></div><label>Category</label><select id="sofaCat" onchange="loadSofa()">';
- list.forEach(function(x){h+="<option>"+x+"</option>"});
- h+='</select><input placeholder="Search" oninput="filterRows(this.value)"><div id="sofaList"><p>Loading...</p></div><button class="bottom" onclick="addSofa()">ADD</button>';
- app.innerHTML=h;loadSofa()}
-function loadSofa(){var cat=document.getElementById("sofaCat").value;var box=document.getElementById("sofaList");box.innerHTML="<p>Loading...</p>";
- var map={"football":"Soccer","basketball":"Basketball","tennis":"Tennis","ice-hockey":"Ice Hockey","handball":"Handball","volleyball":"Volleyball","baseball":"Baseball","american-football":"American Football","mma":"Fighting","cricket":"Cricket","rugby":"Rugby"};
- var d=new Date().toISOString().slice(0,10);
- fetch("https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d="+d+"&s="+encodeURIComponent(map[cat])).then(function(r){return r.json()}).then(function(j){
- sofaMatches=j.events||[];var h="";
- sofaMatches.forEach(function(e,i){h+='<div class="row"><small>'+cat+' | '+(e.strLeague||"")+'</small><small style="float:right"><b>'+(e.strTime||"").slice(0,5)+' '+(e.dateEvent||"")+'</b></small><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px"><img width="50" src="'+(e.strHomeTeamBadge||"")+'"><b style="flex:1;text-align:center">'+e.strHomeTeam+'</b><input type="checkbox" class="sofaCheck" value="'+i+'" style="width:26px;height:26px"><b style="flex:1;text-align:center">'+e.strAwayTeam+'</b><img width="50" src="'+(e.strAwayTeamBadge||"")+'"></div></div>'});
- box.innerHTML=h||"<p>Nta match uyu musi</p>"}).catch(function(){box.innerHTML="<p>Vyanse, fyonza REFRESH</p>"})}
-function addSofa(){var checks=document.querySelectorAll(".sofaCheck:checked");if(!checks.length)return alert("Hitamo match");
- var cat=document.getElementById("sofaCat").value;var jobs=[];
- checks.forEach(function(c){var e=sofaMatches[c.value];jobs.push(fetch(BASE+"/events.json",{method:"POST",body:JSON.stringify({name:e.strHomeTeam+" vs "+e.strAwayTeam,sport:cat,league:e.strLeague||"",time:(e.strTime||"").slice(0,5),homeLogo:e.strHomeTeamBadge||"",awayLogo:e.strAwayTeamBadge||"",url:""})}))});
- Promise.all(jobs).then(function(){alert("ADD OK");eventsPage()})}
-function highlightsPage(){setTitle("Highlights");load().then(function(){
- var x=data.highlights||{};var h='<button class="back" onclick="home()">BACK</button>';
- Object.keys(x).forEach(function(id){h+='<div class="row"><b>'+x[id].name+'</b><br><small>'+x[id].url+'</small><div class="actions"><button class="del" onclick="deleteHighlight(\''+id+'\')">Delete</button></div></div>'});
- h+='<button class="bottom" onclick="addHighlight()">ADD NEW</button>';app.innerHTML=h})}
-function addHighlight(){var n=prompt("Title:");if(!n)return;var u=prompt("Video link:");if(u)api("highlights","POST",{name:n,url:u}).then(highlightsPage)}
-function deleteHighlight(id){api("highlights/"+id,"DELETE").then(highlightsPage)}
-function notificationPage(){setTitle("Send Notification");
- app.innerHTML='<button class="back" onclick="home()">BACK</button><label>Title</label><input id="nTitle"><label>Body</label><textarea id="nBody"></textarea><label>Activity</label><select id="nAct"><option>Player</option><option>Home</option><option>Events</option></select><label>Image Url</label><input id="nImg"><label>Path</label><input id="nPath"><label>Url</label><input id="nUrl"><button class="bottom" onclick="sendNotification()">ADD</button>'}
-function sendNotification(){api("notifications","POST",{title:document.getElementById("nTitle").value,body:document.getElementById("nBody").value,activity:document.getElementById("nAct").value,imageUrl:document.getElementById("nImg").value,path:document.getElementById("nPath").value,url:document.getElementById("nUrl").value}).then(function(){alert("OK");home()})}
-function catLogosPage(){setTitle("Cat Logos");load().then(function(){
- var logos=data.catLogos||{};var h='<button class="back" onclick="home()">BACK</button>';
- cats.forEach(function(c){h+='<div class="row"><b>'+c+'</b><br><small>'+(logos[c]||"")+'</small><div class="actions"><button onclick="editLogo(\''+esc(c)+'\')">Edit</button></div></div>'});
- app.innerHTML=h})}
-function editLogo(c){var u=prompt("Logo Url ya "+c);if(u===null)return;var o={};o[c]=u;api("catLogos","PATCH",o).then(catLogosPage)}
-</script></body></html>
+
+<div id="home" class="grid">
+<button onclick="openPanel('events')">EVENTS</button>
+<button onclick="openPanel('categories')">CATEGORIES</button>
+<button onclick="openPanel('sports')">SPORTS</button>
+<button onclick="openPanel('highlights')">HIGHLIGHTS</button>
+<button onclick="openPanel('settings')">APP VERSION</button>
+<button onclick="openPanel('settings')">WHATSAPP</button>
+<button onclick="openPanel('settings')">DOWNLOAD URL</button>
+<button onclick="openPanel('settings')">WEBSITE</button>
+<button onclick="openPanel('settings')">MESSAGE</button>
+<button onclick="openPanel('settings')">MESSAGE URL</button>
+<button onclick="openPanel('settings')">BANNER</button>
+<button onclick="openPanel('settings')">BANNER URL</button>
+<button onclick="openPanel('settings')">AD URL</button>
+<button onclick="openPanel('settings')">AD REPEAT</button>
+<button onclick="openPanel('settings')">AD ENABLE</button>
+<button onclick="openPanel('sofa')">SOFASCORE</button>
+<button onclick="openPanel('notify')">SEND NOTIFICATION</button>
+<button onclick="openPanel('categories')">CAT LOGOS</button>
+</div>
+
+<div id="panel-events" class="panel">
+<button class="dark" onclick="back()">← BACK</button>
+<input id="evSearch" placeholder="Search" oninput="renderEvents()">
+<div id="eventsList"></div>
+</div>
+
+<div id="panel-sofa" class="panel">
+<button class="dark" onclick="back()">← BACK</button>
+<label>Api</label>
+<div style="display:flex;gap:8px">
+<input value="https://www.sofascore.com" readonly>
+<button onclick="loadSofa()">REFRESH</button>
+</div>
+<label>Category</label>
+<select id="sofaSport" onchange="loadSofa()">
+<option>football</option><option>basketball</option><option>tennis</option>
+<option>table-tennis</option><option>ice-hockey</option><option>esports</option>
+<option>mma</option><option>cricket</option><option>badminton</option>
+<option>motorsport</option><option>rugby</option><option>volleyball</option>
+<option>handball</option><option>baseball</option><option>american-football</option>
+</select>
+<input id="sofaSearch" placeholder="Search" oninput="renderSofa()">
+<div id="loading">↻</div>
+<div id="sofaList"></div>
+<button class="addBtn" onclick="addSofaEvents()">ADD</button>
+</div>
+
+<div id="panel-categories" class="panel">
+<button class="dark" onclick="back()">← BACK</button>
+<input id="catSearch" placeholder="Search" oninput="renderPlaces('categories')">
+<label><input type="checkbox" style="width:auto"> Show Hidden Only</label>
+<div id="categoriesList" class="grid" style="padding:0"></div>
+<button class="addBtn" onclick="addPlace('categories')">ADD NEW CATEGORY</button>
+</div>
+
+<div id="panel-sports" class="panel">
+<button class="dark" onclick="back()">← BACK</button>
+<input id="sportSearch" placeholder="Search" oninput="renderPlaces('sports')">
+<div id="sportsList" class="grid" style="padding:0"></div>
+<button class="addBtn" onclick="addPlace('sports')">ADD NEW SPORT</button>
+</div>
+
+<div id="panel-place" class="panel">
+<button class="dark" onclick="back()">← BACK</button>
+<h2 id="placeTitle"></h2><div id="channelsList"></div>
+<input id="chName" placeholder="Channel name">
+<input id="chLogo" placeholder="Logo URL">
+<button class="addBtn" onclick="addChannel()">ADD CHANNEL</button>
+</div>
+
+<div id="panel-highlights" class="panel">
+<button class="dark" onclick="back()">← BACK</button>
+<div id="highlightsList"></div>
+<input id="hlName" placeholder="Highlight name">
+<input id="hlUrl" placeholder="Video URL">
+<button class="addBtn" onclick="addHighlight()">ADD</button>
+</div>
+
+<div id="panel-settings" class="panel">
+<button class="dark" onclick="back()">← BACK</button>
+<input id="set_appVersion" placeholder="App Version">
+<input id="set_whatsapp" placeholder="WhatsApp URL">
+<input id="set_downloadUrl" placeholder="Download URL">
+<input id="set_website" placeholder="Website / Telegram URL">
+<textarea id="set_message" placeholder="Message"></textarea>
+<input id="set_messageUrl" placeholder="Message URL">
+<input id="set_banner" placeholder="Banner Image URL">
+<input id="set_bannerUrl" placeholder="Banner URL">
+<input id="set_adUrl" placeholder="Ad URL">
+<input id="set_ad
