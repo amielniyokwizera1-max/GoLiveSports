@@ -230,5 +230,27 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.log(error));
   });
 }
-</script></body>
+</script><!-- FIREBASE CONNECTION -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA-akklxwlI1A317eWQ5ZOQqA2_sM4GlXo",
+  authDomain: "golivesports-3ebe2.firebaseapp.com",
+  databaseURL: "https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "golivesports-3ebe2",
+  storageBucket: "golivesports-3ebe2.firebasestorage.app",
+  messagingSenderId: "469544469623",
+  appId: "1:469544469623:web:2933ed2e1c05fc3c297272"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+window.firebaseDatabase = firebase.database();
+
+console.log("GoLiveSports Firebase connected!");
+</script> </body>
 </html>
