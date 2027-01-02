@@ -2,592 +2,399 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GoLiveSports Admin</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-
+*{box-sizing:border-box}
 body{
+margin:0;
+background:#06132d;
+color:white;
 font-family:Arial,sans-serif;
-background:#06112b;
-color:white;
 }
-
 header{
-background:#071b48;
-padding:20px;
-border-bottom:3px solid #ffd500;
-display:flex;
-align-items:center;
-gap:15px;
+background:#0b2048;
+padding:22px;
+border-bottom:5px solid #ffd400;
 }
-
-.logo{
-font-size:25px;
-font-weight:900;
-color:white;
+.logo{font-size:28px;font-weight:bold}
+.logo span{color:#ffd400}
+.sub{color:#24d9ff;margin-top:8px}
+.wrap{padding:18px;max-width:1000px;margin:auto}
+.nav{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
 }
-
-.logo span{color:#ffd500}
-
-header small{
-display:block;
-color:#00d9ff;
-margin-top:5px;
-}
-
-.container{
-display:flex;
-min-height:100vh;
-}
-
-.sidebar{
-width:230px;
-background:#081a3c;
-padding:15px;
-}
-
-.sidebar button{
-width:100%;
-padding:14px;
-margin:5px 0;
+button{
+background:#ffd400;
+color:#08152e;
 border:0;
-border-radius:9px;
-background:transparent;
-color:white;
-text-align:left;
-font-size:15px;
+border-radius:10px;
+padding:14px;
+font-weight:bold;
 cursor:pointer;
 }
-
-.sidebar button.active,
-.sidebar button:hover{
-background:#ffd500;
-color:#06112b;
-font-weight:bold;
+.nav button{
+background:#10264d;
+color:white;
+text-align:left;
 }
-
-main{
-flex:1;
-padding:20px;
-min-width:0;
-}
-
-h2{margin-bottom:20px}
-
-.cards{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
-gap:15px;
-margin-bottom:25px;
-}
-
-.card{
-background:#102b61;
-padding:22px;
-border-radius:14px;
-border-bottom:3px solid #ffd500;
-}
-
-.card h3{
-font-size:14px;
-color:#b8d9ff;
-}
-
-.card strong{
-font-size:28px;
-display:block;
-margin-top:12px;
-}
-
+.nav button.active{background:#ffd400;color:#07152f}
 .panel{
-background:#10234c;
-padding:20px;
-border-radius:14px;
-margin-bottom:20px;
+background:#10264d;
+border-radius:15px;
+padding:17px;
+margin:15px 0;
 }
-
 input,select,textarea{
 width:100%;
 padding:13px;
-margin:8px 0;
+margin:7px 0 12px;
 border-radius:8px;
-border:1px solid #345080;
-background:#071735;
+border:1px solid #385078;
+background:#081a38;
 color:white;
-font-size:15px;
 }
-
-textarea{min-height:90px}
-
-.add{
-background:#ffd500;
-color:#071735;
-border:0;
-padding:13px 20px;
-border-radius:8px;
-font-weight:bold;
-cursor:pointer;
-}
-
-.delete{
-background:#e63946;
-color:white;
-border:0;
-padding:8px 12px;
-border-radius:6px;
-cursor:pointer;
-}
-
-.edit{
-background:#00bfff;
-color:#06112b;
-border:0;
-padding:8px 12px;
-border-radius:6px;
-cursor:pointer;
-}
-
-table{
-width:100%;
-border-collapse:collapse;
-margin-top:15px;
-}
-
-th,td{
+.hidden{display:none!important}
+.listitem{
+background:#1a3563;
 padding:12px;
-border-bottom:1px solid #345080;
-text-align:left;
-font-size:13px;
+margin:9px 0;
+border-radius:10px;
 }
-
-th{color:#ffd500}
-
-.section{display:none}
-.section.show{display:block}
-
-.badge{
-color:#00e5ff;
-font-weight:bold;
-}
-
-iframe{
-width:100%;
-height:650px;
-border:0;
-border-radius:12px;
-background:white;
-}
-
-@media(max-width:650px){
-.container{display:block}
-.sidebar{
-width:100%;
-display:grid;
-grid-template-columns:repeat(2,1fr);
-}
-.sidebar button{font-size:12px;padding:12px}
-main{padding:12px}
-table{font-size:12px}
-}
+.danger{background:#d94343;color:white}
+.secondary{background:#254875;color:white}
 </style>
 </head>
 
 <body>
 
 <header>
-<div>
 <div class="logo">GoLive<span>Sports</span></div>
-<small>ADMIN CONTROL PANEL</small>
-</div>
+<div class="sub">ADMIN CONTROL PANEL</div>
 </header>
 
-<div class="container">
+<div class="wrap">
 
-<nav class="sidebar">
-
-<button class="active" onclick="openTab('dashboard',this)">🏠 Dashboard</button>
-
-<button onclick="openTab('channels',this)">📺 Channels</button>
-
-<button onclick="openTab('categories',this)">🏆 Categories</button>
-
-<button onclick="openTab('matches',this)">⚽ Matches</button>
-
-<button onclick="openTab('news',this)">📰 News</button>
-
-<button onclick="openTab('notifications',this)">🔔 Notifications</button>
-
-<button onclick="openTab('scores',this)">📊 SofaScore</button>
-
-</nav>
-
-<main>
-
-<!-- DASHBOARD -->
-
-<section id="dashboard" class="section show">
-
-<h2>Welcome to GoLiveSports 👑</h2>
-
-<div class="cards">
-
-<div class="card">
-<h3>Channels</h3>
-<strong id="channelCount">0</strong>
-</div>
-
-<div class="card">
-<h3>Categories</h3>
-<strong id="categoryCount">0</strong>
-</div>
-
-<div class="card">
-<h3>Matches</h3>
-<strong id="matchCount">0</strong>
-</div>
-
-<div class="card">
-<h3>News</h3>
-<strong id="newsCount">0</strong>
-</div>
-
-</div>
-
-<div class="panel">
-<h2>GoLiveSports Control Center</h2>
-<p>Manage your sports application from one place.</p>
-<br>
-<p class="badge">WATCH • STREAM • ENJOY</p>
-</div>
-
+<section id="login" class="panel">
+<h2>🔐 Admin Login</h2>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">SIGN IN</button>
+<p id="loginMsg"></p>
 </section>
 
-<!-- CHANNELS -->
+<div id="app" class="hidden">
 
-<section id="channels" class="section">
+<div id="status">Connecting...</div>
 
-<h2>📺 Channels Management</h2>
+<div class="nav">
+<button data-page="dashboard">🏠 Dashboard</button>
+<button data-page="channels">📺 Channels</button>
+<button data-page="categories">🏆 Categories</button>
+<button data-page="matches">⚽ Matches</button>
+<button data-page="news">📰 News</button>
+<button data-page="notifications">🔔 Notifications</button>
+<button data-page="sofa">📊 SofaScore</button>
+<button id="logoutBtn">LOG OUT</button>
+</div>
 
-<div class="panel">
+<section id="dashboard" class="page panel">
+<h2>Dashboard</h2>
+<p>Channels: <b id="channelCount">0</b></p>
+<p>Categories: <b id="categoryCount">0</b></p>
+<p>Matches: <b id="matchCount">0</b></p>
+<p>News: <b id="newsCount">0</b></p>
+</section>
 
-<input id="channelName" placeholder="Channel name">
+<section id="matches" class="page panel hidden">
+<h2>⚽ MATCHES</h2>
+<input id="matchId" type="hidden">
 
-<select id="channelCategory">
-<option>Football</option>
-<option>Basketball</option>
-<option>Tennis</option>
-<option>Boxing</option>
-<option>WWE</option>
-<option>Rugby</option>
-<option>Other Sports</option>
+<label>Home Team</label>
+<input id="home" placeholder="FC Barcelona">
+
+<label>Away Team</label>
+<input id="away" placeholder="Espanyol">
+
+<label>Competition</label>
+<input id="competition" placeholder="LaLiga">
+
+<label>Date</label>
+<input id="date" type="date">
+
+<label>Time</label>
+<input id="time" type="time">
+
+<label>Status</label>
+<select id="matchStatus">
+<option>Upcoming</option>
+<option>Live</option>
+<option>Finished</option>
 </select>
 
-<input id="channelLink" placeholder="Channel URL">
+<label>Watch Link</label>
+<input id="matchUrl" placeholder="https://...">
 
-<button class="add" onclick="addChannel()">+ Add Channel</button>
+<button id="saveMatch">SAVE MATCH</button>
+<button id="clearMatch">CLEAR</button>
 
-</div>
-
-<div class="panel">
-<div id="channelList"></div>
-</div>
-
-</section>
-
-<!-- CATEGORIES -->
-
-<section id="categories" class="section">
-
-<h2>🏆 Sports Categories</h2>
-
-<div class="panel">
-
-<input id="categoryName" placeholder="New category">
-
-<button class="add" onclick="addCategory()">+ Add Category</button>
-
-</div>
-
-<div class="panel">
-<div id="categoryList"></div>
-</div>
-
-</section>
-
-<!-- MATCHES -->
-
-<section id="matches" class="section">
-
-<h2>⚽ Matches Management</h2>
-
-<div class="panel">
-
-<input id="homeTeam" placeholder="Home team">
-
-<input id="awayTeam" placeholder="Away team">
-
-<input id="matchDate" type="datetime-local">
-
-<input id="matchLink" placeholder="Match streaming URL">
-
-<select id="matchSport">
-<option>Football</option>
-<option>Basketball</option>
-<option>Tennis</option>
-<option>Other Sports</option>
-</select>
-
-<button class="add" onclick="addMatch()">+ Add Match</button>
-
-</div>
-
-<div class="panel">
 <div id="matchList"></div>
-</div>
-
 </section>
 
-<!-- NEWS -->
+<section id="channels" class="page panel hidden">
+<h2>📺 CHANNELS</h2>
+<input id="channelId" type="hidden">
+<input id="channelName" placeholder="Channel name">
+<input id="channelUrl" placeholder="Channel URL">
+<input id="channelGroup" placeholder="Category">
+<button id="saveChannel">SAVE CHANNEL</button>
+<div id="channelList"></div>
+</section>
 
-<section id="news" class="section">
+<section id="categories" class="page panel hidden">
+<h2>🏆 CATEGORIES</h2>
+<input id="categoryId" type="hidden">
+<input id="categoryName" placeholder="Category name">
+<button id="saveCategory">SAVE CATEGORY</button>
+<div id="categoryList"></div>
+</section>
 
-<h2>📰 Sports News</h2>
-
-<div class="panel">
-
+<section id="news" class="page panel hidden">
+<h2>📰 SPORTS NEWS</h2>
+<input id="newsId" type="hidden">
 <input id="newsTitle" placeholder="News title">
-
-<textarea id="newsText" placeholder="Write sports news..."></textarea>
-
-<button class="add" onclick="addNews()">+ Publish News</button>
-
-</div>
-
-<div class="panel">
+<textarea id="newsText" placeholder="News text"></textarea>
+<input id="newsUrl" placeholder="News link">
+<button id="saveNews">PUBLISH NEWS</button>
 <div id="newsList"></div>
-</div>
-
 </section>
 
-<!-- NOTIFICATIONS -->
-
-<section id="notifications" class="section">
-
-<h2>🔔 Notifications</h2>
-
-<div class="panel">
-
-<input id="notificationTitle" placeholder="Notification title">
-
-<textarea id="notificationText" placeholder="Notification message"></textarea>
-
-<button class="add" onclick="addNotification()">+ Add Notification</button>
-
-</div>
-
-<div class="panel">
+<section id="notifications" class="page panel hidden">
+<h2>🔔 NOTIFICATIONS</h2>
+<input id="notificationId" type="hidden">
+<textarea id="notificationText" placeholder="Notification"></textarea>
+<button id="saveNotification">PUBLISH NOTIFICATION</button>
 <div id="notificationList"></div>
-</div>
-
 </section>
 
-<!-- SOFASCORE -->
-
-<section id="scores" class="section">
-
-<h2>📊 SofaScore Live Scores</h2>
-
-<div class="panel">
-
-<p>Open SofaScore to follow live sports scores.</p>
-
-<br>
-
-<button class="add"
-onclick="window.open('https://www.sofascore.com/','_blank')">
-OPEN SOFASCORE
-</button>
-
-</div>
-
+<section id="sofa" class="page panel hidden">
+<h2>📊 SofaScore</h2>
+<p>Open SofaScore to check fixtures.</p>
+<a href="https://www.sofascore.com/" target="_blank">
+<button>OPEN SOFASCORE</button>
+</a>
+<p>Note: Fixtures must currently be entered manually in Matches.</p>
 </section>
 
-</main>
+</div>
 </div>
 
-<script>
+<script type="module">
 
-let channels=JSON.parse(localStorage.getItem("gl_channels")||"[]");
-let categories=JSON.parse(localStorage.getItem("gl_categories")||'["Football","Basketball","Tennis","Boxing","WWE","Rugby"]');
-let matches=JSON.parse(localStorage.getItem("gl_matches")||"[]");
-let news=JSON.parse(localStorage.getItem("gl_news")||"[]");
-let notifications=JSON.parse(localStorage.getItem("gl_notifications")||"[]");
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-function save(){
-localStorage.setItem("gl_channels",JSON.stringify(channels));
-localStorage.setItem("gl_categories",JSON.stringify(categories));
-localStorage.setItem("gl_matches",JSON.stringify(matches));
-localStorage.setItem("gl_news",JSON.stringify(news));
-localStorage.setItem("gl_notifications",JSON.stringify(notifications));
+import {
+getAuth,onAuthStateChanged,
+signInWithEmailAndPassword,signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+getFirestore,collection,addDoc,
+updateDoc,deleteDoc,doc,onSnapshot,
+serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey:"AIzaSyA-akklxwlI1A317eWQ5ZOQqA2_sM4GlXo",
+authDomain:"golivesports-3ebe2.firebaseapp.com",
+databaseURL:"https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app",
+projectId:"golivesports-3ebe2",
+storageBucket:"golivesports-3ebe2.firebasestorage.app",
+messagingSenderId:"469544469623",
+appId:"1:469544469623:web:2933ed2e1c05fc3c297272"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const $=id=>document.getElementById(id);
+
+const names=["events","channels","categories","news","notifications"];
+
+const data={
+events:[],channels:[],categories:[],news:[],notifications:[]
+};
+
+let unsubs=[];
+
+$("loginBtn").onclick=async()=>{
+try{
+await signInWithEmailAndPassword(
+auth,$("email").value.trim(),
+$("password").value
+);
+}catch(e){
+$("loginMsg").textContent=e.message;
+}
+};
+
+$("logoutBtn").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+$("login").classList.toggle("hidden",!!user);
+$("app").classList.toggle("hidden",!user);
+
+unsubs.forEach(f=>f());
+unsubs=[];
+
+if(user){
+$("status").textContent="Connected to Firebase";
+
+names.forEach(n=>{
+unsubs.push(onSnapshot(
+collection(db,n),
+s=>{
+data[n]=s.docs.map(d=>({id:d.id,...d.data()}));
 render();
+},
+e=>$("status").textContent=e.message
+));
+});
+}
+});
+
+document.querySelectorAll("[data-page]").forEach(b=>{
+b.onclick=()=>{
+document.querySelectorAll(".page").forEach(p=>
+p.classList.toggle("hidden",p.id!==b.dataset.page)
+);
+};
+});
+
+async function save(c,id,payload){
+try{
+if(id){
+await updateDoc(doc(db,c,id),payload);
+}else{
+await addDoc(collection(db,c),{
+...payload,createdAt:serverTimestamp()
+});
+}
+$("status").textContent="Saved successfully!";
+}catch(e){
+$("status").textContent=e.message;
+}
 }
 
-function openTab(id,btn){
-document.querySelectorAll(".section").forEach(s=>s.classList.remove("show"));
-document.getElementById(id).classList.add("show");
-
-document.querySelectorAll(".sidebar button").forEach(b=>b.classList.remove("active"));
-btn.classList.add("active");
+async function remove(c,id){
+if(confirm("Delete this item?")){
+await deleteDoc(doc(db,c,id));
+}
 }
 
-function addChannel(){
-let n=document.getElementById("channelName").value.trim();
-let c=document.getElementById("channelCategory").value;
-let l=document.getElementById("channelLink").value.trim();
-
-if(!n||!l)return alert("Enter channel name and link");
-
-channels.push({name:n,category:c,link:l});
-document.getElementById("channelName").value="";
-document.getElementById("channelLink").value="";
-save();
+function esc(s=""){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
 }
 
-function addCategory(){
-let n=document.getElementById("categoryName").value.trim();
-if(!n)return;
-categories.push(n);
-document.getElementById("categoryName").value="";
-save();
-}
-
-function addMatch(){
-let h=document.getElementById("homeTeam").value.trim();
-let a=document.getElementById("awayTeam").value.trim();
-let d=document.getElementById("matchDate").value;
-let l=document.getElementById("matchLink").value.trim();
-let s=document.getElementById("matchSport").value;
-
-if(!h||!a)return alert("Enter both teams");
-
-matches.push({home:h,away:a,date:d,link:l,sport:s});
-
-["homeTeam","awayTeam","matchDate","matchLink"].forEach(id=>document.getElementById(id).value="");
-
-save();
-}
-
-function addNews(){
-let t=document.getElementById("newsTitle").value.trim();
-let x=document.getElementById("newsText").value.trim();
-
-if(!t||!x)return;
-
-news.push({title:t,text:x});
-document.getElementById("newsTitle").value="";
-document.getElementById("newsText").value="";
-save();
-}
-
-function addNotification(){
-let t=document.getElementById("notificationTitle").value.trim();
-let x=document.getElementById("notificationText").value.trim();
-
-if(!t||!x)return;
-
-notifications.push({title:t,text:x});
-document.getElementById("notificationTitle").value="";
-document.getElementById("notificationText").value="";
-save();
-}
-
-function removeItem(type,index){
-if(!confirm("Delete this item?"))return;
-
-if(type==="channels")channels.splice(index,1);
-if(type==="categories")categories.splice(index,1);
-if(type==="matches")matches.splice(index,1);
-if(type==="news")news.splice(index,1);
-if(type==="notifications")notifications.splice(index,1);
-
-save();
+function item(c,x,title,sub=""){
+return `<div class="listitem">
+<b>${esc(title)}</b><br>
+${esc(sub)}
+<br>
+<button data-delete="${c}:${x.id}" class="danger">DELETE</button>
+</div>`;
 }
 
 function render(){
 
-document.getElementById("channelCount").textContent=channels.length;
-document.getElementById("categoryCount").textContent=categories.length;
-document.getElementById("matchCount").textContent=matches.length;
-document.getElementById("newsCount").textContent=news.length;
+$("channelCount").textContent=data.channels.length;
+$("categoryCount").textContent=data.categories.length;
+$("matchCount").textContent=data.events.length;
+$("newsCount").textContent=data.news.length;
 
-document.getElementById("channelList").innerHTML=
-table(["Name","Category","Link","Action"],
-channels.map((x,i)=>[
-x.name,x.category,
-`<a href="${safeURL(x.link)}" target="_blank">Open</a>`,
-buttonDelete("channels",i)
-]));
+$("matchList").innerHTML=data.events.map(x=>
+item("events",x,x.home+" vs "+x.away,
+x.competition+" • "+x.date+" "+x.time)
+).join("");
 
-document.getElementById("categoryList").innerHTML=
-table(["Category","Action"],
-categories.map((x,i)=>[escapeHTML(x),buttonDelete("categories",i)]));
+$("channelList").innerHTML=data.channels.map(x=>
+item("channels",x,x.name,x.url)
+).join("");
 
-document.getElementById("matchList").innerHTML=
-table(["Home","Away","Sport","Date","Action"],
-matches.map((x,i)=>[
-escapeHTML(x.home),
-escapeHTML(x.away),
-escapeHTML(x.sport),
-escapeHTML(x.date),
-buttonDelete("matches",i)
-]));
+$("categoryList").innerHTML=data.categories.map(x=>
+item("categories",x,x.name)
+).join("");
 
-document.getElementById("newsList").innerHTML=
-table(["Title","News","Action"],
-news.map((x,i)=>[
-escapeHTML(x.title),
-escapeHTML(x.text),
-buttonDelete("news",i)
-]));
+$("newsList").innerHTML=data.news.map(x=>
+item("news",x,x.title,x.text)
+).join("");
 
-document.getElementById("notificationList").innerHTML=
-table(["Title","Message","Action"],
-notifications.map((x,i)=>[
-escapeHTML(x.title),
-escapeHTML(x.text),
-buttonDelete("notifications",i)
-]));
+$("notificationList").innerHTML=data.notifications.map(x=>
+item("notifications",x,x.text)
+).join("");
+
+document.querySelectorAll("[data-delete]").forEach(b=>{
+b.onclick=()=>{
+const [c,id]=b.dataset.delete.split(":");
+remove(c,id);
+};
+});
 
 }
 
-function table(headers,rows){
-return `<table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>
-${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}
-</tbody></table>`;
-}
+$("saveMatch").onclick=()=>{
+save("events",$("matchId").value,{
+home:$("home").value,
+away:$("away").value,
+competition:$("competition").value,
+date:$("date").value,
+time:$("time").value,
+status:$("matchStatus").value,
+url:$("matchUrl").value
+});
+};
 
-function buttonDelete(type,index){
-return `<button class="delete" onclick="removeItem('${type}',${index})">Delete</button>`;
-}
+$("clearMatch").onclick=()=>{
+["matchId","home","away","competition","date","time","matchUrl"]
+.forEach(k=>$(k).value="");
+};
 
-function escapeHTML(value){
-return String(value).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-})[c]);
-}
+$("saveChannel").onclick=()=>{
+save("channels",$("channelId").value,{
+name:$("channelName").value,
+url:$("channelUrl").value,
+category:$("channelGroup").value
+});
+};
 
-function safeURL(value){
-try{
-let u=new URL(value);
-return ["https:","http:"].includes(u.protocol)?escapeHTML(u.href):"#";
-}catch(e){return "#";}
-}
+$("saveCategory").onclick=()=>{
+save("categories",$("categoryId").value,{
+name:$("categoryName").value
+});
+};
 
-render();
+$("saveNews").onclick=()=>{
+save("news",$("newsId").value,{
+title:$("newsTitle").value,
+text:$("newsText").value,
+url:$("newsUrl").value
+});
+};
+
+$("saveNotification").onclick=()=>{
+save("notifications",$("notificationId").value,{
+text:$("notificationText").value
+});
+};
 
 </script>
-
 </body>
 </html>
