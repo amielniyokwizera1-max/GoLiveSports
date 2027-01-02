@@ -1,110 +1,19 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin GoLiveSports</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#050505;color:#fff}
-header{padding:18px;font-size:22px;font-weight:bold}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px}
-button{background:#079b78;color:#fff;border:0;border-radius:5px;padding:18px 8px;font-weight:bold}
-.panel{display:none;padding:14px}.panel.on{display:block}
-input,select,textarea{width:100%;padding:15px;margin:7px 0;background:#111;color:#fff;border:1px solid #079b78;border-radius:6px}
-.card{border:1px solid #079b78;border-radius:12px;padding:12px;margin:10px 0;background:#0b0b0b}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
-.row img{width:48px;height:48px;object-fit:contain}.team{flex:1}
-.small{color:#aaa;font-size:13px}.red{background:#b91c1c}.dark{background:#222;border:1px solid #079b78}
-#loading{display:none;text-align:center;font-size:42px;color:#079b78;padding:35px}
-.addBtn{position:sticky;bottom:0;width:100%}
-</style></head><body>
-<header id="title">Admin GoLiveSports</header>
-
-<div id="home" class="grid">
-<button onclick="openPanel('events')">EVENTS</button>
-<button onclick="openPanel('categories')">CATEGORIES</button>
-<button onclick="openPanel('sports')">SPORTS</button>
-<button onclick="openPanel('highlights')">HIGHLIGHTS</button>
-<button onclick="openPanel('settings')">APP VERSION</button>
-<button onclick="openPanel('settings')">WHATSAPP</button>
-<button onclick="openPanel('settings')">DOWNLOAD URL</button>
-<button onclick="openPanel('settings')">WEBSITE</button>
-<button onclick="openPanel('settings')">MESSAGE</button>
-<button onclick="openPanel('settings')">MESSAGE URL</button>
-<button onclick="openPanel('settings')">BANNER</button>
-<button onclick="openPanel('settings')">BANNER URL</button>
-<button onclick="openPanel('settings')">AD URL</button>
-<button onclick="openPanel('settings')">AD REPEAT</button>
-<button onclick="openPanel('settings')">AD ENABLE</button>
-<button onclick="openPanel('sofa')">SOFASCORE</button>
-<button onclick="openPanel('notify')">SEND NOTIFICATION</button>
-<button onclick="openPanel('categories')">CAT LOGOS</button>
-</div>
-
-<div id="panel-events" class="panel">
-<button class="dark" onclick="back()">← BACK</button>
-<input id="evSearch" placeholder="Search" oninput="renderEvents()">
-<div id="eventsList"></div>
-</div>
-
-<div id="panel-sofa" class="panel">
-<button class="dark" onclick="back()">← BACK</button>
-<label>Api</label>
-<div style="display:flex;gap:8px">
-<input value="https://www.sofascore.com" readonly>
-<button onclick="loadSofa()">REFRESH</button>
-</div>
-<label>Category</label>
-<select id="sofaSport" onchange="loadSofa()">
-<option>football</option><option>basketball</option><option>tennis</option>
-<option>table-tennis</option><option>ice-hockey</option><option>esports</option>
-<option>mma</option><option>cricket</option><option>badminton</option>
-<option>motorsport</option><option>rugby</option><option>volleyball</option>
-<option>handball</option><option>baseball</option><option>american-football</option>
-</select>
-<input id="sofaSearch" placeholder="Search" oninput="renderSofa()">
-<div id="loading">↻</div>
-<div id="sofaList"></div>
-<button class="addBtn" onclick="addSofaEvents()">ADD</button>
-</div>
-
-<div id="panel-categories" class="panel">
-<button class="dark" onclick="back()">← BACK</button>
-<input id="catSearch" placeholder="Search" oninput="renderPlaces('categories')">
-<label><input type="checkbox" style="width:auto"> Show Hidden Only</label>
-<div id="categoriesList" class="grid" style="padding:0"></div>
-<button class="addBtn" onclick="addPlace('categories')">ADD NEW CATEGORY</button>
-</div>
-
-<div id="panel-sports" class="panel">
-<button class="dark" onclick="back()">← BACK</button>
-<input id="sportSearch" placeholder="Search" oninput="renderPlaces('sports')">
-<div id="sportsList" class="grid" style="padding:0"></div>
-<button class="addBtn" onclick="addPlace('sports')">ADD NEW SPORT</button>
-</div>
-
-<div id="panel-place" class="panel">
-<button class="dark" onclick="back()">← BACK</button>
-<h2 id="placeTitle"></h2><div id="channelsList"></div>
-<input id="chName" placeholder="Channel name">
-<input id="chLogo" placeholder="Logo URL">
-<button class="addBtn" onclick="addChannel()">ADD CHANNEL</button>
-</div>
-
-<div id="panel-highlights" class="panel">
-<button class="dark" onclick="back()">← BACK</button>
-<div id="highlightsList"></div>
-<input id="hlName" placeholder="Highlight name">
-<input id="hlUrl" placeholder="Video URL">
-<button class="addBtn" onclick="addHighlight()">ADD</button>
-</div>
-
-<div id="panel-settings" class="panel">
-<button class="dark" onclick="back()">← BACK</button>
-<input id="set_appVersion" placeholder="App Version">
-<input id="set_whatsapp" placeholder="WhatsApp URL">
-<input id="set_downloadUrl" placeholder="Download URL">
-<input id="set_website" placeholder="Website / Telegram URL">
-<textarea id="set_message" placeholder="Message"></textarea>
-<input id="set_messageUrl" placeholder="Message URL">
-<input id="set_banner" placeholder="Banner Image URL">
-<input id="set_bannerUrl" placeholder="Banner URL">
-<input id="set_adUrl" placeholder="Ad URL">
-<input id="set_ad
+function sofaFetch(url){
+ var proxies=[
+  url,
+  "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(url),
+  "https://api.allorigins.win/raw?url="+encodeURIComponent(url),
+  "https://corsproxy.io/?url="+encodeURIComponent(url)
+ ];
+ function tryOne(i){
+  if(i>=proxies.length)return Promise.reject("fail");
+  return fetch(proxies[i]).then(function(r){
+   if(!r.ok)throw 0;
+   return r.json();
+  }).then(function(j){
+   if(!j.events)throw 0;
+   return j;
+  }).catch(function(){return tryOne(i+1)});
+ }
+ return tryOne(0);
+}
