@@ -251,6 +251,18 @@ if (!firebase.apps.length) {
 
 window.firebaseDatabase = firebase.database();
 
-console.log("GoLiveSports Firebase connected!");
+firebase.database().ref("golive/admin/events").on("value", function(snapshot){
+  const data = snapshot.val() || {};
+  matches = Object.values(data).map(function(e){
+    return {
+      name: e.title || e.name || "Match",
+      category: e.category || e.sport || "Football",
+      time: e.time || e.date || "",
+      status: e.status || "LIVE",
+      url: e.streamUrl || e.url || e.link || e.stream || ""
+    };
+  });
+  render();
+});
 </script> </body>
 </html>
