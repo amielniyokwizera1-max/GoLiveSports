@@ -266,5 +266,25 @@ firebase.database().ref("golive/admin/events").on("value", function(snapshot){
   });
   render();
 });
-</script> </body>
+</script> <script>
+fetch("https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app/golive/categories.json")
+.then(r=>r.json()).then(text=>{
+ if(!text)return;
+ const cats=String(text).split("\n").map(x=>x.trim()).filter(Boolean);
+ const btn=[...document.querySelectorAll("button")]
+   .find(b=>b.textContent.trim()==="Explore");
+ if(!btn||!cats.length)return;
+ const grid=btn.parentElement.parentElement;
+ const icons={Football:"⚽",Basketball:"🏀",Tennis:"🎾",
+ Volleyball:"🏐",Handball:"🤾","Ice Hockey":"🏒",
+ Cricket:"🏏",Rugby:"🏉"};
+ grid.innerHTML=cats.map(c=>`
+ <div style="background:#12263a;border-radius:16px;padding:18px">
+  <h3 style="margin:0 0 8px">${icons[c]||"🏆"} ${c}</h3>
+  <p style="color:#cbd5e1">${c} events</p>
+  <button style="width:100%;padding:13px;border:0;border-radius:10px;
+  background:#22d3ee;font-weight:bold">Explore</button>
+ </div>`).join("");
+}).catch(e=>console.log(e));
+</script></body>
 </html>
