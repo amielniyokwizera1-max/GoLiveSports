@@ -1,251 +1,201 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#00a879">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GoLiveSports Admin</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#050b08;color:white;font-family:Arial;padding:14px}
-header{background:#00a879;padding:18px;border-radius:12px;margin-bottom:15px}
-h1{margin:0;font-size:23px}
-.card{background:#101b16;border:1px solid #294638;padding:15px;border-radius:12px;margin-bottom:13px}
-input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#17251e;color:white;border:1px solid #395445;border-radius:8px}
-textarea{min-height:75px}
-button{background:#00a879;color:#001b12;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer}
-.full{width:100%;margin-top:8px}
-.secondary{background:#263b30;color:white}
-.danger{background:#a52e35;color:white}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.hidden{display:none}
-.item{background:#192820;padding:12px;border-radius:8px;margin:8px 0}
-.item button{margin:5px}
-small{color:#9bb9a8}
-label{display:block;margin-top:8px;color:#b5ddc7;font-size:13px}
-#status{color:#65eab4;font-size:13px;margin-top:10px}
+:root{--bg:#070c0a;--panel:#101b16;--panel2:#14231c;--green:#08b486;--green2:#00d49b;--text:#f4fff9;--muted:#91a69b;--line:#263b31;--red:#ff6262}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#103b2b 0,transparent 36%),var(--bg);color:var(--text);font:15px Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:12px 16px;font-weight:700}
+.top{padding:22px 18px;background:linear-gradient(120deg,#087d5d,#08b486);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:23px;font-weight:900;letter-spacing:.5px}.sub{font-size:12px;opacity:.8;margin-top:5px;letter-spacing:1px}
+.wrap{max-width:1180px;margin:22px auto;padding:0 16px}
+.login{max-width:520px;margin:28px auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+h1,h2,h3,p{margin-top:0}h2{font-size:22px}h3{font-size:16px}
+input,select,textarea{width:100%;background:#0b1510;color:var(--text);border:1px solid #30483b;border-radius:10px;padding:13px;margin:6px 0 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green2)}textarea{min-height:82px;resize:vertical}
+.primary{background:var(--green);color:#04150e}.secondary{background:#20362a;color:var(--text);border:1px solid var(--line)}.danger{background:#482020;color:#ffdede}.small{padding:8px 11px;font-size:12px}
+.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+.layout{display:grid;grid-template-columns:230px 1fr;gap:18px}
+.sidebar,.content,.stat{background:rgba(16,27,22,.96);border:1px solid var(--line);border-radius:17px}
+.sidebar{padding:14px;height:max-content;position:sticky;top:12px}
+.nav{display:block;width:100%;text-align:left;background:transparent;color:#d9eee2;padding:12px;margin:3px 0;border-radius:10px}
+.nav.active,.nav:hover{background:#123d2c;color:#4dffc0}
+.content{padding:20px;min-height:500px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{padding:16px}.stat strong{display:block;font-size:25px;color:var(--green2);margin-top:7px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:15px}
+.card label{font-size:12px;color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.formgrid .full{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{color:#61e9b5}td{color:#e6f4eb}
+.notice{padding:12px;border:1px solid #315342;border-radius:10px;background:#10251a;color:#baf5d5;margin:10px 0}
+.error{color:#ff9b9b}.pill{display:inline-block;background:#173e2d;color:#70ffc0;border-radius:20px;padding:4px 9px;font-size:11px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:grid;grid-template-columns:repeat(2,1fr);gap:4px}.nav{font-size:12px;padding:10px}.stats{grid-template-columns:repeat(2,1fr)}.cards,.formgrid{grid-template-columns:1fr}.content{padding:15px}.top{padding:18px}}
 </style>
 </head>
 <body>
-
-<header>
-<h1>GO LIVE SPORTS</h1>
-<small>ADMIN CONTROL PANEL</small>
+<header class="top">
+ <div><div class="brand">⚽ GO LIVE SPORTS</div><div class="sub">ADMIN CONTROL CENTER</div></div>
+ <div id="userArea" class="hidden"><span id="userEmail" class="muted"></span> <button class="secondary small" id="logoutBtn">LOG OUT</button></div>
 </header>
 
-<div id="login" class="card">
-<h2>🔐 Admin Login</h2>
-<input id="email" type="email" placeholder="Admin email">
-<input id="password" type="password" placeholder="Password">
-<button class="full" onclick="login()">LOGIN</button>
-</div>
+<section id="loginView" class="wrap">
+ <div class="login">
+  <h2>🔐 Admin Login</h2>
+  <p class="muted">Sign in with the administrator account already created in Firebase Authentication.</p>
+  <label>Admin email</label><input id="email" type="email" autocomplete="username" placeholder="Admin email">
+  <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+  <button class="primary" id="loginBtn" style="width:100%">LOGIN</button>
+  <p id="loginMsg" class="muted"></p>
+ </div>
+</section>
 
-<div id="dashboard" class="hidden">
-<div class="card">
-<h2>⚙️ Dashboard</h2>
-<div id="status">Connecting...</div>
-<div class="grid">
-<button onclick="openSection('events')">⚽ EVENTS</button>
-<button onclick="openSection('categories')">📂 CATEGORIES</button>
-<button onclick="openSection('sports')">🏆 SPORTS</button>
-<button onclick="openSection('channels')">📺 TV CHANNELS</button>
-<button onclick="openSection('highlights')">🔥 HIGHLIGHTS</button>
-<button onclick="openSection('notifications')">🔔 NOTIFICATIONS</button>
-<button onclick="openSection('logos')">🖼️ CAT LOGOS</button>
-<button onclick="openSection('settings')">⚙️ APP SETTINGS</button>
-<button onclick="openSection('sofascore')">📊 SOFASCORE</button>
-<button onclick="openSection('ads')">📢 AD SETTINGS</button>
-</div>
-<button class="secondary full" onclick="refresh()">↻ REFRESH</button>
-<button class="danger full" onclick="logout()">LOGOUT</button>
-</div>
+<main id="appView" class="wrap hidden">
+ <div class="layout">
+  <aside class="sidebar" id="nav"></aside>
+  <section class="content">
+   <div id="pageTitle"></div>
+   <div id="pageBody"></div>
+  </section>
+ </div>
+</main>
 
-<div id="editor" class="card hidden">
-<h2 id="sectionTitle">Editor</h2>
-<div id="fields"></div>
-<button class="full" onclick="save()">SAVE CHANGES</button>
-<button class="secondary full" onclick="clearForm()">CLEAR FORM</button>
-</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-<div id="records" class="card hidden">
-<h2>Saved information</h2>
-<div id="list"></div>
-</div>
-</div>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
-<script>
-const firebaseConfig={
- apiKey:"AIzaSyA-akklxwlI1A317eWQ5ZOQqA2_sM4GlXo",
- authDomain:"golivesports-3ebe2.firebaseapp.com",
- databaseURL:"https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app",
- projectId:"golivesports-3ebe2",
- storageBucket:"golivesports-3ebe2.firebasestorage.app",
- messagingSenderId:"469544469623",
- appId:"1:469544469623:web:2933ed2e1c05fc3c297272"
+/*
+ IMPORTANT:
+ 1) Copy the EXACT firebaseConfig object from the existing GoLiveSports app.
+ 2) Paste it below, replacing the placeholder values.
+ 3) Do not paste private service-account keys here.
+ 4) Keep this file at: admin/index.html
+*/
+const firebaseConfig = {
+  apiKey: "PASTE_EXISTING_API_KEY",
+  authDomain: "PASTE_EXISTING_AUTH_DOMAIN",
+  projectId: "PASTE_EXISTING_PROJECT_ID",
+  storageBucket: "PASTE_EXISTING_STORAGE_BUCKET",
+  messagingSenderId: "PASTE_EXISTING_MESSAGING_SENDER_ID",
+  appId: "PASTE_EXISTING_APP_ID"
 };
 
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();
-const db=firebase.database();
+const configMissing = Object.values(firebaseConfig).some(v => String(v).startsWith("PASTE_"));
+const loginView=document.getElementById("loginView"), appView=document.getElementById("appView");
+const loginMsg=document.getElementById("loginMsg");
+let auth,db,unsubscribers=[],active="dashboard",records={};
 
-/* Shared Firebase location */
-const ROOT="golive/admin";
+const sections=[
+ ["dashboard","▦","Dashboard"],
+ ["events","⚽","Matches & Events"],
+ ["channels","📺","TV Channels"],
+ ["categories","▣","Categories"],
+ ["sports","🏆","Sports"],
+ ["highlights","▶","Highlights"],
+ ["banners","🖼","Banners"],
+ ["notifications","🔔","Notifications"],
+ ["settings","⚙","App Settings"],
+ ["ads","📢","Advertisements"],
+ ["links","🔗","App Links"]
+];
 
-const schemas={
- events:[
- ["title","Match title"],["home","Home team"],["away","Away team"],
- ["league","Competition"],["status","Live / Upcoming / Finished"],
- ["date","Date"],["time","Time"],["streamUrl","Stream URL"]
- ],
- categories:[
- ["name","Category name"],["icon","Icon"],["logo","Logo URL"]
- ],
- sports:[
- ["name","Sport name"],["icon","Icon"]
- ],
- channels:[
- ["name","Channel name"],["category","Category"],
- ["logo","Logo URL"],["streamUrl","Channel URL"]
- ],
- highlights:[
- ["title","Title"],["description","Description"],
- ["image","Image URL"],["url","Video URL"]
- ],
- notifications:[
- ["title","Notification title"],["body","Message"],["url","URL"]
- ],
- logos:[
- ["name","Category name"],["url","Logo URL"]
- ],
- settings:[
- ["version","App version"],["whatsapp","WhatsApp URL"],
- ["download","Download URL"],["website","Website URL"],
- ["message","Message"],["messageurl","Message URL"],
- ["banner","Banner"],["bannerurl","Banner URL"]
- ],
- sofascore:[
- ["url","SofaScore URL"],["category","Category"]
- ],
- ads:[
- ["url","Advertisement URL"],["repeat","Repeat"],
- ["enabled","Enabled (true/false)"]
- ]
+const fields={
+ events:[["title","Match title","text"],["homeTeam","Home team","text"],["awayTeam","Away team","text"],["league","League / competition","text"],["sport","Sport","text"],["date","Date","date"],["time","Time","text"],["status","Status (live/upcoming/finished)","text"],["url","Stream / details URL","url"]],
+ channels:[["name","Channel name","text"],["category","Category","text"],["country","Country","text"],["logo","Logo URL","url"],["url","Channel / stream URL","url"],["description","Description","text"]],
+ categories:[["name","Category name","text"],["icon","Icon / emoji","text"],["logo","Logo URL","url"],["order","Display order","number"]],
+ sports:[["name","Sport name","text"],["icon","Icon / emoji","text"],["logo","Logo URL","url"]],
+ highlights:[["title","Highlight title","text"],["sport","Sport","text"],["thumbnail","Thumbnail URL","url"],["url","Video URL","url"],["description","Description","text"]],
+ banners:[["title","Banner title","text"],["imageUrl","Image URL","url"],["targetUrl","Open URL","url"],["active","Active (true/false)","text"]],
+ notifications:[["title","Notification title","text"],["message","Message","text"],["targetUrl","Target URL (optional)","url"]],
+ links:[["name","Link name","text"],["url","URL","url"],["description","Description","text"]]
 };
 
-let section="";
-let editing=null;
-let allData={};
-
-function status(t){
- document.getElementById("status").textContent=t;
+function initFirebase(){
+ if(configMissing){loginMsg.textContent="Firebase config iracari placeholders. Shira config imwe n'iyo application isanzwe muri code ya admin.";loginMsg.className="error";return false;}
+ const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);return true;
 }
-
-function login(){
- auth.signInWithEmailAndPassword(
- document.getElementById("email").value.trim(),
- document.getElementById("password").value
- ).catch(e=>alert(e.message));
-}
-
-function logout(){auth.signOut()}
-
-auth.onAuthStateChanged(user=>{
- document.getElementById("login").classList.toggle("hidden",!!user);
- document.getElementById("dashboard").classList.toggle("hidden",!user);
- if(user)refresh();
-});
-
-async function refresh(){
- try{
- const s=await db.ref(ROOT).once("value");
- allData=s.val()||{};
- status("✅ Firebase connected");
- if(section)render();
- }catch(e){status("Firebase error: "+e.message)}
-}
-
-function openSection(s){
- section=s;editing=null;
- document.getElementById("editor").classList.remove("hidden");
- document.getElementById("records").classList.remove("hidden");
- document.getElementById("sectionTitle").textContent=s.toUpperCase();
- clearForm();
- render();
-}
-
-function clearForm(){
- editing=null;
- document.getElementById("fields").innerHTML="";
- schemas[section].forEach(([key,label])=>{
- const l=document.createElement("label");
- l.textContent=label;
- const i=document.createElement("input");
- i.id="f_"+key;
- i.placeholder=label;
- document.getElementById("fields").append(l,i);
+document.getElementById("loginBtn").onclick=async()=>{
+ if(!initFirebase())return;
+ loginMsg.textContent="Signing in...";
+ try{await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value);}
+ catch(e){loginMsg.textContent="Login failed: "+e.message;loginMsg.className="error";}
+};
+document.getElementById("logoutBtn").onclick=()=>signOut(auth);
+if(!configMissing){
+ initFirebase();
+ onAuthStateChanged(auth,user=>{
+  if(user){loginView.classList.add("hidden");appView.classList.remove("hidden");document.getElementById("userArea").classList.remove("hidden");document.getElementById("userEmail").textContent=user.email||"Admin";renderNav();showPage("dashboard");}
+  else{loginView.classList.remove("hidden");appView.classList.add("hidden");document.getElementById("userArea").classList.add("hidden");stopListeners();}
  });
 }
-
-function fillForm(item,key){
- editing=key;
- schemas[section].forEach(([name])=>{
- document.getElementById("f_"+name).value=item[name]||"";
- });
- document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+function stopListeners(){unsubscribers.forEach(fn=>fn());unsubscribers=[];}
+function renderNav(){
+ const nav=document.getElementById("nav");nav.innerHTML="";
+ sections.forEach(([id,ico,name])=>{const b=document.createElement("button");b.className="nav"+(id===active?" active":"");b.textContent=ico+"  "+name;b.onclick=()=>showPage(id);nav.appendChild(b);});
 }
-
-async function save(){
- try{
- const obj={};
- schemas[section].forEach(([key])=>{
- obj[key]=document.getElementById("f_"+key).value.trim();
- });
- if(!Object.values(obj).some(Boolean)){
- alert("Please enter information");
- return;
- }
- if(editing){
- await db.ref(ROOT+"/"+section+"/"+editing).set(obj);
- }else{
- await db.ref(ROOT+"/"+section).push(obj);
- }
- alert("✅ Saved successfully!");
- clearForm();
- await refresh();
- }catch(e){alert("Save error: "+e.message)}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showPage(id){
+ active=id;renderNav();const title=sections.find(x=>x[0]===id)?.[2]||id;
+ document.getElementById("pageTitle").innerHTML=`<h2>${title}</h2><p class="muted">Manage GoLiveSports content from one control panel.</p>`;
+ const body=document.getElementById("pageBody");body.innerHTML="";
+ if(id==="dashboard"){dashboard(body);return;}
+ if(id==="settings"||id==="ads"){settingsPage(body,id);return;}
+ const spec=fields[id];if(!spec){body.textContent="Section not available.";return;}
+ renderCollection(body,id,spec);
 }
-
-function render(){
- const box=document.getElementById("list");
- box.innerHTML="";
- const data=allData[section]||{};
- Object.entries(data).forEach(([key,item])=>{
- const div=document.createElement("div");
- div.className="item";
- const title=document.createElement("b");
- title.textContent=item.title||item.name||item.home||key;
- div.appendChild(title);
- const edit=document.createElement("button");
- edit.textContent="EDIT";
- edit.onclick=()=>fillForm(item,key);
- const del=document.createElement("button");
- del.className="danger";
- del.textContent="DELETE";
- del.onclick=async()=>{
- if(confirm("Delete this item?")){
- await db.ref(ROOT+"/"+section+"/"+key).remove();
- await refresh();
- }
+function dashboard(body){
+ const stat=document.createElement("div");stat.className="stats";
+ ["events","channels","categories","sports"].forEach(k=>{const d=document.createElement("div");d.className="stat";d.innerHTML=`<span class="muted">${k.toUpperCase()}</span><strong id="count-${k}">…</strong>`;stat.appendChild(d);listen(k);});body.appendChild(stat);
+ const cards=document.createElement("div");cards.className="cards";
+ sections.slice(1).forEach(([id,ico,name])=>{const c=document.createElement("div");c.className="card";c.innerHTML=`<h3>${ico} ${name}</h3><p class="muted">Open and manage ${name.toLowerCase()}.</p><button class="secondary small">OPEN SECTION →</button>`;c.querySelector("button").onclick=()=>showPage(id);cards.appendChild(c);});body.appendChild(cards);
+ body.insertAdjacentHTML("beforeend",'<div class="notice">Changes are written to the same Firestore project configured above. The main app must read the same collection names and field names for updates to appear there.</div>');
+}
+function listen(col){
+ if(!db||unsubscribers.some(x=>x._key===col))return;
+ const fn=onSnapshot(collection(db,col),snap=>{
+  records[col]=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const n=document.getElementById("count-"+col);if(n)n.textContent=records[col].length;
+  if(active===col){const b=document.getElementById("pageBody");if(b)renderTableOnly(b,col);}
+ });fn._key=col;unsubscribers.push(fn);
+}
+function renderCollection(body,col,spec){
+ listen(col);
+ const form=document.createElement("div");form.className="card";
+ form.innerHTML=`<h3>＋ Add ${col.slice(0,-1)||col}</h3><div class="formgrid" id="form-${col}"></div><div class="actions"><button class="primary" id="save-${col}">SAVE</button><button class="secondary" id="clear-${col}">CLEAR</button></div><p class="muted" id="msg-${col}"></p>`;
+ const grid=form.querySelector(".formgrid");
+ spec.forEach(([key,label,type])=>{const wrap=document.createElement("div");wrap.className=(key==="description"||key==="message")?"full":"";wrap.innerHTML=`<label>${safe(label)}</label><input data-key="${safe(key)}" type="${type==="url"?"url":type}" placeholder="${safe(label)}">`;grid.appendChild(wrap);});
+ body.appendChild(form);const table=document.createElement("div");table.id="table-"+col;body.appendChild(table);renderTableOnly(body,col);
+ document.getElementById("save-"+col).onclick=async()=>{
+  const data={};grid.querySelectorAll("input").forEach(i=>{if(i.value.trim()!=="")data[i.dataset.key]=i.type==="number"?Number(i.value):i.value.trim();});
+  if(!Object.keys(data).length){document.getElementById("msg-"+col).textContent="Fill at least one field.";return;}
+  try{await addDoc(collection(db,col),{...data,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});document.getElementById("msg-"+col).textContent="Saved successfully.";}
+  catch(e){document.getElementById("msg-"+col).textContent=e.message;}
  };
- div.append(edit,del);
- box.appendChild(div);
- });
- if(!box.children.length)box.textContent="No records available.";
+ document.getElementById("clear-"+col).onclick=()=>{grid.querySelectorAll("input").forEach(i=>i.value="");};
+}
+function renderTableOnly(body,col){
+ const holder=document.getElementById("table-"+col);if(!holder)return;
+ const rows=records[col]||[];holder.innerHTML=`<h3 style="margin-top:22px">Saved ${col} <span class="pill">${rows.length}</span></h3>`;
+ if(!rows.length){holder.insertAdjacentHTML("beforeend",'<p class="muted">No records found in this collection yet.</p>');return;}
+ const table=document.createElement("table");table.innerHTML="<thead><tr><th>Content</th><th>Action</th></tr></thead><tbody></tbody>";const tb=table.querySelector("tbody");
+ rows.forEach(r=>{const tr=document.createElement("tr");const vals=Object.entries(r).filter(([k])=>k!=="id"&&!k.endsWith("At")).slice(0,5).map(([k,v])=>`<b>${safe(k)}:</b> ${safe(v)}`).join("<br>");tr.innerHTML=`<td>${vals||safe(r.id)}</td><td><button class="danger small">DELETE</button></td>`;tr.querySelector("button").onclick=async()=>{if(confirm("Delete this record?")){try{await deleteDoc(doc(db,col,r.id));}catch(e){alert(e.message);}}};tb.appendChild(tr);});
+ holder.appendChild(table);
+}
+function settingsPage(body,kind){
+ const docId=kind==="ads"?"ads":"main";const card=document.createElement("div");card.className="card";
+ const items=kind==="ads"?[["enabled","Ads enabled (true/false)","text"],["adUrl","Ad URL","url"],["adRepeat","Ad repeat interval","number"]]:[["appVersion","App version","text"],["whatsappUrl","WhatsApp URL","url"],["downloadUrl","Download URL","url"],["websiteUrl","Website URL","url"],["sofascoreUrl","SofaScore URL","url"],["message","App message / announcement","text"],["messageUrl","Message URL","url"],["bannerUrl","Main banner URL","url"],["categoryLogos","Category logos URL / JSON","text"]];
+ card.innerHTML=`<h3>⚙ ${kind==="ads"?"Advertisement settings":"Application settings"}</h3><div class="formgrid"></div><button class="primary" id="saveSettings">SAVE SETTINGS</button><p id="settingsMsg" class="muted"></p><div class="notice">This saves a document in Firestore: collection <b>settings</b>, document <b>${docId}</b>. Make sure the main app reads this same document.</div>`;
+ const grid=card.querySelector(".formgrid");
+ items.forEach(([key,label,type])=>{const w=document.createElement("div");w.className="full";w.innerHTML=`<label>${safe(label)}</label><input data-key="${safe(key)}" type="${type==="url"?"url":type}" placeholder="${safe(label)}">`;grid.appendChild(w);});
+ body.appendChild(card);
+ document.getElementById("saveSettings").onclick=async()=>{const data={};grid.querySelectorAll("input").forEach(i=>{if(i.value.trim()!=="")data[i.dataset.key]=i.type==="number"?Number(i.value):i.value.trim();});try{await setDoc(doc(db,"settings",docId),{...data,updatedAt:serverTimestamp()},{merge:true});document.getElementById("settingsMsg").textContent="Settings saved.";}catch(e){document.getElementById("settingsMsg").textContent=e.message;}};
 }
 </script>
 </body>
