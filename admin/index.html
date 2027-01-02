@@ -3,124 +3,110 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GoLiveSports Admin</title>
 <style>
-body{margin:0;font-family:Arial;background:#111;color:#fff}
-header{background:#000;padding:16px;text-align:center}
-h1{margin:0;font-size:22px} #status{color:#0f0;font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
-button{background:#1e88e5;color:#fff;border:0;border-radius:10px;padding:20px 8px;font-weight:bold;font-size:15px}
-.page{display:none;padding:16px}.back{background:#333;padding:12px 18px}
-textarea,input,select{width:100%;box-sizing:border-box;margin:10px 0;padding:13px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;font-size:15px}
-textarea{min-height:55vh}.save{background:#0a0;width:100%}
-.match{background:#222;margin:10px 0;padding:12px;border-radius:10px;display:flex;gap:10px;align-items:center}
-.match img{width:34px;height:34px;object-fit:contain}
-small{color:#aaa}
+body{margin:0;font-family:Arial;background:#071827;color:#fff;padding:16px}
+h1{font-size:23px}label{font-weight:bold}
+select,input{width:100%;box-sizing:border-box;padding:14px;margin:8px 0 16px;
+border:0;border-radius:11px;font-size:16px}
+button{width:100%;padding:15px;border:0;border-radius:11px;
+background:#06b6d4;font-weight:bold;font-size:16px;margin:6px 0}
+.item{background:#102a43;padding:13px;border-radius:12px;margin:10px 0}
+.del{background:#ef4444;color:#fff;width:auto;padding:9px 14px}
+small{color:#b6c6d6;word-break:break-all}
 </style></head><body>
-<header><h1>⚽ GoLiveSports Admin</h1><div id="status">Connecting...</div></header>
+<h1>⚽ GoLiveSports Admin</h1>
 
-<div id="home" class="grid"></div>
-
-<div id="editor" class="page">
-<button class="back" onclick="showHome()">← BACK</button>
-<h2 id="title"></h2>
-<textarea id="value"></textarea>
-<button class="save" onclick="save()">💾 SAVE / PUSH UPDATE</button>
-</div>
-
-<div id="sofa" class="page">
-<button class="back" onclick="showHome()">← BACK</button>
-<h2>SOFASCORE</h2>
-<select id="sport">
-<option>football</option><option>basketball</option>
-<option>tennis</option><option>volleyball</option>
-<option>handball</option><option>ice-hockey</option>
+<label>Shira hehe?</label>
+<select id="type" onchange="changeType()">
+<option value="categories">📺 Category Channel</option>
+<option value="sports">🏆 Sport Channel</option>
+<option value="events">🔴 Live Event / Match</option>
 </select>
-<input id="search" placeholder="Search team..." oninput="drawMatches()">
-<button class="save" onclick="loadSofa()">🔄 REFRESH</button>
-<div id="matches"></div>
-<button class="save" onclick="addMatches()">➕ ADD SELECTED TO EVENTS</button>
-</div>
 
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getDatabase,ref,onValue,update}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+<label id="placeLabel">Category</label>
+<select id="place"></select>
 
-const app=initializeApp({
-apiKey:"AIzaSyA-akklxw1I1A317eWQ5ZOQqA2_sM4GlXo",
-databaseURL:"https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app",
-projectId:"golivesports-3ebe2",
-storageBucket:"golivesports-3ebe2.firebasestorage.app"
-});
-const db=getDatabase(app);
+<label id="nameLabel">Channel name</label>
+<input id="name" placeholder="Urugero: beIN Sports 1">
 
-const sections={
-events:"EVENTS",categories:"CATEGORIES",sports:"SPORTS",
-highlights:"HIGHLIGHTS",version:"APP VERSION",whatsapp:"WHATSAPP",
-download:"DOWNLOAD URL",website:"WEBSITE",message:"MESSAGE",
-banner:"BANNER",ad:"AD URL",notification:"SEND NOTIFICATION",
-logos:"CAT LOGOS"
-};
-let data={},current="",matches=[];
+<label>Stream link (.m3u8)</label>
+<input id="url" placeholder="https://.../stream.m3u8">
 
-const home=document.getElementById("home");
-Object.entries(sections).forEach(([k,label])=>{
-let b=document.createElement("button");b.textContent=label;
-b.onclick=()=>openSection(k,label);home.appendChild(b);
-});
-let s=document.createElement("button");s.textContent="SOFASCORE";
-s.onclick=()=>{hideAll();document.getElementById("sofa").style.display="block";loadSofa()};
-home.appendChild(s);
+<button onclick="save()">➕ ADD / SAVE</button>
+<button onclick="load()" style="background:#facc15">🔄 REFRESH LIST</button>
 
-onValue(ref(db,"golive"),snap=>{
-data=snap.val()||{};
-document.getElementById("status").textContent="● Firebase connected";
-},e=>document.getElementById("status").textContent="Firebase error: "+e.message);
+<h2>Ivyo wasizemwo</h2>
+<div id="list">Loading...</div>
 
-function hideAll(){home.style.display="none";
-document.getElementById("editor").style.display="none";
-document.getElementById("sofa").style.display="none";}
-window.showHome=()=>{hideAll();home.style.display="grid"};
+<script>
+const BASE="https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app/golive2";
+const categories=["Europe","England","France","Spain","Italy","Germany","Portugal",
+"Netherlands","Belgium","Turkey","USA","Canada","Mexico","Brazil","Argentina",
+"Colombia","India","Pakistan","Bangladesh","Saudi Arabia","UAE","Qatar","America",
+"Asia","Movies","Kids","News","Music","Radio FM","Africa","Burundi","Rwanda",
+"Tanzania","Kenya","Uganda","DR Congo","South Africa","Nigeria","Ghana","Cameroon",
+"Senegal","Morocco","Egypt","Algeria"];
+const sports=["Football","Basketball","Tennis","Cricket","Rugby","Volleyball",
+"Handball","Ice Hockey","Boxing","WWE","Formula 1","MotoGP","Golf","Table Tennis",
+"Badminton","UFC / MMA","Baseball","American Football","Cycling","Swimming"];
 
-function openSection(k,label){current=k;hideAll();
-document.getElementById("editor").style.display="block";
-document.getElementById("title").textContent=label;
-let v=data[k]??"";
-document.getElementById("value").value=
-Array.isArray(v)?v.join("\n"):typeof v==="object"?JSON.stringify(v,null,2):v;}
-
-window.save=async()=>{
-await update(ref(db,"golive"),{[current]:document.getElementById("value").value});
-alert("Saved ✅");};
-
-window.loadSofa=async()=>{
-const box=document.getElementById("matches");box.innerHTML="Loading...";
-const sport=document.getElementById("sport").value;
-const date=new Date().toISOString().slice(0,10);
-try{
-let r=await fetch(`https://api.sofascore.com/api/v1/sport/${sport}/scheduled-events/${date}`);
-let j=await r.json();matches=j.events||[];drawMatches();
-}catch(e){box.innerHTML="Sofascore yanse: "+e.message}};
-
-window.drawMatches=()=>{
-const q=document.getElementById("search").value.toLowerCase();
-const box=document.getElementById("matches");box.innerHTML="";
-matches.filter(m=>(m.homeTeam.name+" "+m.awayTeam.name).toLowerCase().includes(q))
-.forEach(m=>{
-let time=new Date(m.startTimestamp*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-let d=document.createElement("label");d.className="match";
-d.innerHTML=`<input type="checkbox" value="${m.id}" style="width:auto">
-<img src="https://api.sofascore.app/api/v1/team/${m.homeTeam.id}/image">
-<div><b>${m.homeTeam.name} vs ${m.awayTeam.name}</b><br>
-<small>${time} • ${m.tournament.name}</small></div>
-<img src="https://api.sofascore.app/api/v1/team/${m.awayTeam.id}/image">`;
-box.appendChild(d);});};
-
-window.addMatches=async()=>{
-let ids=[...document.querySelectorAll("#matches input:checked")].map(x=>+x.value);
-if(!ids.length)return alert("Hitamwo match imwe");
-let lines=matches.filter(m=>ids.includes(m.id)).map(m=>{
-let time=new Date(m.startTimestamp*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-return `${m.homeTeam.name} vs ${m.awayTeam.name} | ${time} | ${m.tournament.name}`;});
-let old=typeof data.events==="string"?data.events:"";
-await update(ref(db,"golive"),{events:(old?old+"\n":"")+lines.join("\n")});
-alert("Events zongewe ✅");};
+function changeType(){
+ const t=document.getElementById("type").value;
+ const place=document.getElementById("place");
+ document.getElementById("placeLabel").textContent=
+  t==="categories"?"Category":t==="sports"?"Sport":"Sport ya match";
+ document.getElementById("nameLabel").textContent=
+  t==="events"?"Match name":"Channel name";
+ document.getElementById("name").placeholder=
+  t==="events"?"Urugero: Real Madrid vs Barcelona":"Urugero: beIN Sports 1";
+ const items=t==="categories"?categories:sports;
+ place.innerHTML=items.map(x=>`<option>${x}</option>`).join("");
+}
+async function save(){
+ const type=document.getElementById("type").value;
+ const place=document.getElementById("place").value;
+ const name=document.getElementById("name").value.trim();
+ const url=document.getElementById("url").value.trim();
+ if(!name||!url)return alert("Shiramwo name na stream link");
+ let path,data;
+ if(type==="events"){
+  path=`${BASE}/events.json`;
+  data={name,sport:place,url};
+ }else{
+  path=`${BASE}/${type}/${encodeURIComponent(place)}/channels.json`;
+  data=type==="categories"?{name,category:place,url}:{name,sport:place,url};
+ }
+ let r=await fetch(path,{method:"POST",body:JSON.stringify(data)});
+ if(!r.ok)return alert("Firebase yanse: "+r.status);
+ alert("Vyashizwemwo ✅");
+ document.getElementById("name").value="";
+ document.getElementById("url").value="";
+ load();
+}
+async function load(){
+ const box=document.getElementById("list");
+ let data=await fetch(BASE+".json").then(r=>r.json()).catch(()=>null)||{};
+ let html="";
+ for(const type of ["categories","sports"]){
+  for(const [place,obj] of Object.entries(data[type]||{})){
+   for(const [id,c] of Object.entries(obj.channels||{})){
+    html+=`<div class="item"><b>📺 ${c.name}</b><br>
+    <small>${place} • ${c.url}</small><br>
+    <button class="del" onclick="del('${type}/${encodeURIComponent(place)}/channels/${id}')">
+    Delete</button></div>`;
+   }
+  }
+ }
+ for(const [id,e] of Object.entries(data.events||{})){
+  html+=`<div class="item"><b>🔴 ${e.name}</b><br>
+  <small>${e.sport||""} • ${e.url}</small><br>
+  <button class="del" onclick="del('events/${id}')">Delete</button></div>`;
+ }
+ box.innerHTML=html||"Nta channel irashirwamwo";
+}
+async function del(path){
+ if(!confirm("Usibe koko?"))return;
+ await fetch(`${BASE}/${path}.json`,{method:"DELETE"});
+ load();
+}
+changeType();load();
 </script></body></html>
