@@ -1,53 +1,168 @@
-function sofascorePage(){
- setTitle("Sofascore");
- var list=["football","basketball","tennis","table-tennis","ice-hockey","esports",
- "handball","volleyball","baseball","american-football","mma","cricket",
- "badminton","motorsport","rugby"];
- app.innerHTML=`<button class="back" onclick="home()">← BACK</button>
- <label>Api</label><div class="top">
- <input id="apiUrl" value="https://www.sofascore.com">
- <button onclick="loadSofa()">REFRESH</button></div>
- <label>Category</label>
- <select id="sofaCat" onchange="loadSofa()">
- ${list.map(x=>`<option>${x}</option>`).join("")}</select>
- <input placeholder="Search" oninput="filterRows(this.value)">
- <div id="sofaList"><p>Loading...</p></div>
- <button class="bottom" onclick="addSofa()">ADD</button>`;
- loadSofa();
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin GoLiveSports</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#071827;color:#fff}
+header{padding:18px;font-size:22px;font-weight:bold;
+background:linear-gradient(135deg,#0b2239,#073b5c);
+border-bottom:2px solid #06b6d4}
+main{padding:14px 14px 90px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+button{background:linear-gradient(135deg,#06b6d4,#0284c7);color:#fff;
+border:0;border-radius:12px;padding:17px 6px;font-weight:bold;font-size:15px}
+.full{grid-column:1/3}
+input,select,textarea{width:100%;background:#0d2b45;color:#fff;
+border:1px solid #155e7a;border-radius:11px;padding:15px;
+margin:7px 0 15px;font-size:16px}
+label{color:#b6e7f5}
+.row{border:1px solid #155e7a;border-radius:14px;padding:14px;
+margin:11px 0;background:#102a43}
+.actions{display:flex;gap:8px;margin-top:11px}
+.actions button{flex:1;padding:12px}
+.del{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.edit{background:linear-gradient(135deg,#facc15,#eab308);color:#111}
+.bottom{position:fixed;left:12px;right:12px;bottom:12px;
+width:calc(100% - 24px);background:linear-gradient(135deg,#22c55e,#16a34a)}
+.back{background:#1e3a52;margin-bottom:14px}
+small{color:#a8c5d6;word-break:break-all}
+.top{display:flex;gap:10px}.top input{flex:1}
+.top button{height:52px;margin-top:7px}
+</style></head><body>
+<header id="title">Admin GoLiveSports</header>
+<main id="app"></main>
+<script>
+var BASE="https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app/golive2";
+var data={},type="",place="",channelId="",channelName="",sofaMatches=[];
+var app=document.getElementById("app");
+var cats=["Europe","England","France","Spain","Italy","Germany","Portugal","Netherlands","Belgium","Turkey","USA","Canada","Mexico","Brazil","Argentina","Colombia","India","Pakistan","Bangladesh","Saudi Arabia","UAE","Qatar","America","Asia","Movies","Kids","News","Music","Radio FM","Africa","Burundi","Rwanda","Tanzania","Kenya","Uganda","DR Congo","South Africa","Nigeria","Ghana","Cameroon","Senegal","Morocco","Egypt","Algeria"];
+var sports=["Football","Basketball","Tennis","Cricket","Rugby","Volleyball","Handball","Ice Hockey","Boxing","WWE","Formula 1","MotoGP","Golf","Table Tennis","Badminton","UFC / MMA","Baseball","American Football","Cycling","Swimming"];
+function esc(s){return String(s||"").replace(/'/g,"\\'")}
+function load(){return fetch(BASE+".json").then(r=>r.json()).then(x=>data=x||{}).catch(()=>data={})}
+function api(p,m,b){return fetch(BASE+"/"+p+".json",{method:m,body:b?JSON.stringify(b):undefined})
+.then(r=>{if(!r.ok)alert("Firebase yanse "+r.status);return load()})}
+function setTitle(t){document.getElementById("title").textContent=t}
+function filterRows(q){q=q.toLowerCase();
+document.querySelectorAll(".row").forEach(r=>
+r.style.display=r.textContent.toLowerCase().includes(q)?"":"none")}
+
+function home(){
+ setTitle("Admin GoLiveSports");
+ app.innerHTML=`<div class="grid">
+ <button onclick="eventsPage()">EVENTS</button>
+ <button onclick="openType('categories')">CATEGORIES</button>
+ <button onclick="openType('sports')">SPORTS</button>
+ <button onclick="highlightsPage()">HIGHLIGHTS</button>
+ <button onclick="setting('appVersion','App Version')">APP VERSION</button>
+ <button onclick="setting('whatsapp','WhatsApp Link')">WHATSAPP</button>
+ <button onclick="setting('downloadUrl','Download Url')">DOWNLOAD URL</button>
+ <button onclick="setting('website','Telegram Link')">WEBSITE</button>
+ <button onclick="setting('message','Message')">MESSAGE</button>
+ <button onclick="setting('messageUrl','Message Url')">MESSAGE URL</button>
+ <button onclick="setting('banner','Banner')">BANNER</button>
+ <button onclick="setting('bannerUrl','Banner Url')">BANNER URL</button>
+ <button onclick="setting('adUrl','Ad Url')">AD URL</button>
+ <button onclick="setting('adRepeat','Ad Repeat')">AD REPEAT</button>
+ <button onclick="setting('adEnable','Ad Enable (true/false)')">AD ENABLE</button>
+ <button onclick="sofascorePage()">SOFASCORE</button>
+ <button class="full" onclick="notificationPage()">SEND NOTIFICATION</button>
+ <button class="full" onclick="catLogosPage()">CAT LOGOS</button>
+ </div>`;
 }
-function loadSofa(){
- var cat=document.getElementById("sofaCat").value;
- var d=new Date().toISOString().slice(0,10);
- var box=document.getElementById("sofaList");
- box.innerHTML="<p>Loading...</p>";
- var target="https://www.sofascore.com/api/v1/sport/"+cat+"/scheduled-events/"+d;
- var urls=[
-  "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(target),
-  "https://api.allorigins.win/raw?url="+encodeURIComponent(target),
-  "https://corsproxy.io/?url="+encodeURIComponent(target),
-  target
- ];
- function tryUrl(i){
-  if(i>=urls.length){box.innerHTML="<p>Sofascore yanse, fyonza REFRESH</p>";return}
-  fetch(urls[i]).then(r=>{if(!r.ok)throw 0;return r.json()})
-  .then(j=>{
-   sofaMatches=(j.events||[]).sort((a,b)=>a.startTimestamp-b.startTimestamp);
-   box.innerHTML=sofaMatches.map((e,index)=>{
-    var date=new Date(e.startTimestamp*1000);
-    var time=date.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-    var day=date.toLocaleDateString("en-GB");
-    return `<div class="row">
-    <small>${cat} | ${e.tournament.name}</small>
-    <small style="float:right"><b>${time} ${day}</b></small>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px">
-    <img width="50" src="https://www.sofascore.com/api/v1/team/${e.homeTeam.id}/image">
-    <b style="flex:1;text-align:center">${e.homeTeam.name}</b>
-    <input type="checkbox" class="sofaCheck" value="${index}" style="width:26px;height:26px">
-    <b style="flex:1;text-align:center">${e.awayTeam.name}</b>
-    <img width="50" src="https://www.sofascore.com/api/v1/team/${e.awayTeam.id}/image">
-    </div></div>`;
-   }).join("")||"<p>Nta match uyu musi</p>";
-  }).catch(()=>tryUrl(i+1));
- }
- tryUrl(0);
+function setting(key,label){load().then(()=>{
+ var v=prompt(label,(data.settings||{})[key]||"");if(v===null)return;
+ var o={};o[key]=v;api("settings","PATCH",o).then(()=>alert("UPDATE ✅"));})}
+function openType(t){
+ type=t;setTitle(t==="categories"?"Categories":"Sports");
+ load().then(()=>{
+  var names=(t==="categories"?cats:sports).slice();
+  Object.keys(data[t]||{}).forEach(n=>{if(names.indexOf(n)<0)names.push(n)});
+  app.innerHTML=`<button class="back" onclick="home()">← BACK</button>
+  <input placeholder="Search" oninput="filterRows(this.value)">
+  ${names.map(n=>{
+   var c=Object.keys(((data[t]||{})[n]||{}).channels||{}).length;
+   return `<div class="row"><b>${n}</b><br><small>${c} channels</small>
+   <div class="actions"><button onclick="openPlace('${esc(n)}')">Open</button>
+   <button class="del" onclick="deletePlace('${esc(n)}')">Delete</button></div></div>`}).join("")}
+  <button class="bottom" onclick="addPlace()">ADD NEW</button>`;
+ });
 }
+function addPlace(){var n=prompt("Izina:");if(n)
+ api(type+"/"+encodeURIComponent(n),"PUT",{name:n}).then(()=>openType(type))}
+function deletePlace(n){if(confirm("Usibe "+n+"?"))
+ api(type+"/"+encodeURIComponent(n),"DELETE").then(()=>openType(type))}
+function openPlace(n){
+ place=n;setTitle(n);load().then(()=>{
+  var ch=(((data[type]||{})[place]||{}).channels)||{};
+  app.innerHTML=`<button class="back" onclick="openType('${type}')">← BACK</button>
+  <input placeholder="Search" oninput="filterRows(this.value)">
+  ${Object.keys(ch).map(id=>`<div class="row"><b>${ch[id].name}</b><br>
+  <small>${Object.keys(ch[id].links||{}).length} links</small>
+  <div class="actions">
+  <button onclick="openChannel('${id}','${esc(ch[id].name)}')">Open</button>
+  <button class="edit" onclick="editChannel('${id}','${esc(ch[id].name)}')">Edit</button>
+  <button class="del" onclick="deleteChannel('${id}')">Delete</button>
+  </div></div>`).join("")||"<p>Nta channel</p>"}
+  <button class="bottom" onclick="addChannel()">ADD NEW CHANNEL</button>`;
+ });
+}
+function addChannel(){var n=prompt("Channel name:");if(!n)return;
+ var o={name:n,links:{}};if(type==="categories")o.category=place;else o.sport=place;
+ api(type+"/"+encodeURIComponent(place)+"/channels","POST",o).then(()=>openPlace(place))}
+function editChannel(id,old){var n=prompt("Channel name:",old);if(n)
+ api(type+"/"+encodeURIComponent(place)+"/channels/"+id,"PATCH",{name:n}).then(()=>openPlace(place))}
+function deleteChannel(id){if(confirm("Usibe channel?"))
+ api(type+"/"+encodeURIComponent(place)+"/channels/"+id,"DELETE").then(()=>openPlace(place))}
+function cpath(){return type+"/"+encodeURIComponent(place)+"/channels/"+channelId}
+function openChannel(id,name){
+ channelId=id;channelName=name;setTitle(name);load().then(()=>{
+  var c=((((data[type]||{})[place]||{}).channels)||{})[id]||{};
+  var links=c.links||{};
+  app.innerHTML=`<button class="back" onclick="openPlace('${esc(place)}')">← BACK</button>
+  ${Object.keys(links).map(lid=>`<div class="row"><b>${links[lid].name||"Link"}</b>
+  <br><small>${links[lid].url}</small><div class="actions">
+  <button class="edit" onclick="editLink('${lid}','${esc(links[lid].name)}','${esc(links[lid].url)}')">Edit</button>
+  <button class="del" onclick="deleteLink('${lid}')">Delete</button>
+  </div></div>`).join("")||"<p>Nta link</p>"}
+  <button class="bottom" onclick="addLink()">ADD NEW LINK</button>`;
+ });
+}
+function addLink(){var n=prompt("Link name:","Server 1");if(!n)return;
+ var u=prompt("Stream link:");if(!u)return;
+ api(cpath()+"/links","POST",{name:n,url:u})
+ .then(()=>api(cpath(),"PATCH",{url:u}))
+ .then(()=>openChannel(channelId,channelName))}
+function editLink(id,n,u){n=prompt("Link name:",n);if(!n)return;
+ u=prompt("Stream link:",u);if(!u)return;
+ api(cpath()+"/links/"+id,"PUT",{name:n,url:u})
+ .then(()=>api(cpath(),"PATCH",{url:u}))
+ .then(()=>openChannel(channelId,channelName))}
+function deleteLink(id){if(confirm("Usibe link?"))
+ api(cpath()+"/links/"+id,"DELETE").then(()=>openChannel(channelId,channelName))}
+
+function eventsPage(){
+ setTitle("Admin GoLiveSports");load().then(()=>{
+  var ev=data.events||{};
+  app.innerHTML=`<button class="back" onclick="home()">← BACK</button>
+  <input placeholder="Search" oninput="filterRows(this.value)">
+  <label><input type="checkbox" style="width:auto"> Show Hidden Only</label>
+  ${Object.keys(ev).map(id=>`<div class="row">
+  <small>${ev[id].sport||""} | ${ev[id].league||""}</small>
+  <h3>${ev[id].name}</h3><small>${ev[id].time||""}</small>
+  <div class="actions">
+  <button class="edit" onclick="editEvent('${id}','${esc(ev[id].name)}')">Edit</button>
+  <button class="del" onclick="deleteEvent('${id}')">Delete</button>
+  </div></div>`).join("")||"<p>Nta event</p>"}
+  <button class="bottom" onclick="addEvent()">ADD NEW EVENT</button>`;
+ });
+}
+function addEvent(){var n=prompt("Match name:");if(!n)return;
+ var s=prompt("Sport:","Football")||"Football";
+ var t=prompt("Time:","")||"";var u=prompt("Stream link:")||"";
+ api("events","POST",{name:n,sport:s,time:t,url:u}).then(eventsPage)}
+function editEvent(id,old){var n=prompt("Match name:",old);if(!n)return;
+ var u=prompt("Stream link:")||"";
+ api("events/"+id,"PATCH",{name:n,url:u}).then(eventsPage)}
+function deleteEvent(id){if(confirm("Usibe event?"))
+ api("events/"+id,"DELETE
