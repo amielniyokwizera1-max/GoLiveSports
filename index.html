@@ -246,14 +246,13 @@ window.firebaseDatabase = firebase.database();
 
 firebase.database().ref("golive/admin/events").on("value", function(snapshot){
   const data = snapshot.val() || {};
-  matches = Object.values(data).map(function(e){
-    return {
-      name: e.title || e.name || "Match",
-      category: e.category || e.sport || "Football",
-      time: e.time || e.date || "",
-      status: e.status || "LIVE",
-      url: e.streamUrl || e.url || e.link || e.stream || ""
-    };
+    const list = Array.isArray(data) ? data : (typeof data === "string" ? data.split("\n") : Object.values(data));
+  matches = list.filter(x => x).map(function(e){
+    if(typeof e === "string"){
+      const p = e.split("|").map(x => x.trim());
+      return {name:p[0]||"Match", category:p[1]||"Football", time:p[2]||"", status:"LIVE", url:p[3]||""};
+    }
+    return {name:e.title||e.name||"Match", category:e.category||e.sport||"Football", time:e.time||e.date||"", status:e.status||"LIVE", url:e.streamUrl||e.url||e.link||e.stream||""};
   });
   render();
 });
