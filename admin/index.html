@@ -5,105 +5,134 @@
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#071827;color:#fff}
 header{padding:18px;font-size:22px;font-weight:bold;background:#0b2239}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px}
-button{background:#06b6d4;color:#fff;border:0;border-radius:8px;padding:18px 8px;font-weight:bold}
-.panel{display:none;padding:14px}.panel.on{display:block}
+button{background:#06b6d4;color:#fff;border:0;border-radius:8px;padding:18px 8px;font-weight:bold;width:100%}
+.panel{display:none;padding:14px}
 input,select,textarea{width:100%;padding:15px;margin:7px 0;background:#0d2b45;color:#fff;border:1px solid #155e7a;border-radius:8px}
 .card{border:1px solid #155e7a;border-radius:12px;padding:12px;margin:10px 0;background:#0a2036}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
 .row img{width:48px;height:48px;object-fit:contain}.team{flex:1}
-.small{color:#9fc7dd;font-size:13px}.red{background:#b91c1c}.dark{background:#102a43;border:1px solid #155e7a}
-#loading{display:none;text-align:center;font-size:42px;color:#06b6d4;padding:35px}
-.addBtn{position:sticky;bottom:0;width:100%}
-</style></head><body>
+.small{color:#9fc7dd;font-size:13px}.red{background:#b91c1c}.dark{background:#102a43}
+</style>
+<script>
+function show(id){
+ document.getElementById("home").style.display="none";
+ var p=document.querySelectorAll(".panel");
+ for(var i=0;i<p.length;i++)p[i].style.display="none";
+ document.getElementById(id).style.display="block";
+ window.scrollTo(0,0);
+ if(id==="sofa")loadSofa();
+ if(id==="events")renderEvents();
+ if(id==="categories")renderPlaces("categories");
+ if(id==="sports")renderPlaces("sports");
+ if(id==="highlights")renderHighlights();
+}
+function home(){
+ var p=document.querySelectorAll(".panel");
+ for(var i=0;i<p.length;i++)p[i].style.display="none";
+ document.getElementById("home").style.display="grid";
+}
+</script></head><body>
 <header>Admin GoLiveSports</header>
 
 <div id="home" class="grid">
-<button data-open="events">EVENTS</button>
-<button data-open="categories">CATEGORIES</button>
-<button data-open="sports">SPORTS</button>
-<button data-open="highlights">HIGHLIGHTS</button>
-<button data-open="settings">APP VERSION</button>
-<button data-open="settings">WHATSAPP</button>
-<button data-open="settings">DOWNLOAD URL</button>
-<button data-open="settings">WEBSITE</button>
-<button data-open="settings">MESSAGE</button>
-<button data-open="settings">MESSAGE URL</button>
-<button data-open="settings">BANNER</button>
-<button data-open="settings">BANNER URL</button>
-<button data-open="settings">AD URL</button>
-<button data-open="settings">AD REPEAT</button>
-<button data-open="settings">AD ENABLE</button>
-<button data-open="sofa">SOFASCORE</button>
-<button data-open="notify">SEND NOTIFICATION</button>
-<button data-open="categories">CAT LOGOS</button>
+<button onclick="show('events')">EVENTS</button>
+<button onclick="show('categories')">CATEGORIES</button>
+<button onclick="show('sports')">SPORTS</button>
+<button onclick="show('highlights')">HIGHLIGHTS</button>
+<button onclick="show('settings')">APP VERSION</button>
+<button onclick="show('settings')">WHATSAPP</button>
+<button onclick="show('settings')">DOWNLOAD URL</button>
+<button onclick="show('settings')">WEBSITE</button>
+<button onclick="show('settings')">MESSAGE</button>
+<button onclick="show('settings')">MESSAGE URL</button>
+<button onclick="show('settings')">BANNER</button>
+<button onclick="show('settings')">BANNER URL</button>
+<button onclick="show('settings')">AD URL</button>
+<button onclick="show('settings')">AD REPEAT</button>
+<button onclick="show('settings')">AD ENABLE</button>
+<button onclick="show('sofa')">SOFASCORE</button>
+<button onclick="show('notify')">SEND NOTIFICATION</button>
+<button onclick="show('categories')">CAT LOGOS</button>
 </div>
 
-<div id="panel-events" class="panel">
-<button class="dark" data-back="1">← BACK</button>
-<input id="evSearch" placeholder="Search">
-<div id="eventsList"></div>
-</div>
-
-<div id="panel-sofa" class="panel">
-<button class="dark" data-back="1">← BACK</button>
+<div id="sofa" class="panel">
+<button class="dark" onclick="home()">← BACK</button>
 <label>Api</label>
-<div style="display:flex;gap:8px">
 <input value="https://www.sofascore.com" readonly>
-<button id="sofaRefresh">REFRESH</button>
-</div>
+<button onclick="loadSofa()">REFRESH</button>
 <label>Category</label>
-<select id="sofaSport">
+<select id="sofaSport" onchange="loadSofa()">
 <option>football</option><option>basketball</option><option>tennis</option>
 <option>table-tennis</option><option>ice-hockey</option><option>esports</option>
 <option>mma</option><option>cricket</option><option>badminton</option>
 <option>motorsport</option><option>rugby</option><option>volleyball</option>
 <option>handball</option><option>baseball</option><option>american-football</option>
 </select>
-<input id="sofaSearch" placeholder="Search">
-<div id="loading">↻</div>
-<div id="sofaList"></div>
-<button class="addBtn" id="sofaAdd">ADD</button>
+<input id="sofaSearch" placeholder="Search" oninput="renderSofa()">
+<div id="sofaList"><p>Loading...</p></div>
+<button onclick="addSofa()">ADD</button>
 </div>
 
-<div id="panel-categories" class="panel">
-<button class="dark" data-back="1">← BACK</button>
-<input id="catSearch" placeholder="Search">
+<div id="events" class="panel">
+<button class="dark" onclick="home()">← BACK</button>
+<input id="evSearch" placeholder="Search" oninput="renderEvents()">
+<div id="eventsList"></div>
+</div>
+
+<div id="categories" class="panel">
+<button class="dark" onclick="home()">← BACK</button>
 <div id="categoriesList" class="grid" style="padding:0"></div>
-<button class="addBtn" id="addCategory">ADD NEW CATEGORY</button>
+<button onclick="addPlace('categories')">ADD NEW CATEGORY</button>
 </div>
 
-<div id="panel-sports" class="panel">
-<button class="dark" data-back="1">← BACK</button>
-<input id="sportSearch" placeholder="Search">
+<div id="sports" class="panel">
+<button class="dark" onclick="home()">← BACK</button>
 <div id="sportsList" class="grid" style="padding:0"></div>
-<button class="addBtn" id="addSport">ADD NEW SPORT</button>
+<button onclick="addPlace('sports')">ADD NEW SPORT</button>
 </div>
 
-<div id="panel-place" class="panel">
-<button class="dark" data-back="1">← BACK</button>
+<div id="place" class="panel">
+<button class="dark" onclick="home()">← BACK</button>
 <h2 id="placeTitle"></h2><div id="channelsList"></div>
 <input id="chName" placeholder="Channel name">
-<input id="chLogo" placeholder="Logo URL">
-<button class="addBtn" id="addChannel">ADD CHANNEL</button>
+<button onclick="addChannel()">ADD CHANNEL</button>
 </div>
 
-<div id="panel-highlights" class="panel">
-<button class="dark" data-back="1">← BACK</button>
+<div id="highlights" class="panel">
+<button class="dark" onclick="home()">← BACK</button>
 <div id="highlightsList"></div>
 <input id="hlName" placeholder="Highlight name">
 <input id="hlUrl" placeholder="Video URL">
-<button class="addBtn" id="addHighlight">ADD</button>
+<button onclick="addHighlight()">ADD</button>
 </div>
 
-<div id="panel-settings" class="panel">
-<button class="dark" data-back="1">← BACK</button>
-<input id="set_appVersion" placeholder="App Version">
-<input id="set_whatsapp" placeholder="WhatsApp URL">
-<input id="set_downloadUrl" placeholder="Download URL">
-<input id="set_website" placeholder="Website / Telegram URL">
-<textarea id="set_message" placeholder="Message"></textarea>
-<input id="set_messageUrl" placeholder="Message URL">
-<input id="set_banner" placeholder="Banner Image URL">
-<input id="set_bannerUrl" placeholder="Banner URL">
-<input id="set_adUrl" placeholder="Ad URL">
-<input id="
+<div id="settings" class="panel">
+<button class="dark" onclick="home()">← BACK</button>
+<input id="s_appVersion" placeholder="App Version">
+<input id="s_whatsapp" placeholder="WhatsApp URL">
+<input id="s_downloadUrl" placeholder="Download URL">
+<input id="s_website" placeholder="Website URL">
+<textarea id="s_message" placeholder="Message"></textarea>
+<input id="s_messageUrl" placeholder="Message URL">
+<input id="s_banner" placeholder="Banner Image URL">
+<input id="s_bannerUrl" placeholder="Banner URL">
+<input id="s_adUrl" placeholder="Ad URL">
+<input id="s_adRepeat" placeholder="Ad Repeat">
+<select id="s_adEnable"><option value="true">AD ENABLE: ON</option><option value="false">AD ENABLE: OFF</option></select>
+<button onclick="saveSettings()">SAVE</button>
+</div>
+
+<div id="notify" class="panel">
+<button class="dark" onclick="home()">← BACK</button>
+<input id="n_title" placeholder="Title">
+<textarea id="n_body" placeholder="Body"></textarea>
+<input id="n_image" placeholder="Image Url">
+<input id="n_url" placeholder="Url">
+<button onclick="saveNotify()">ADD</button>
+</div>
+
+<script>
+var BASE="https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app/golive2";
+var data={},sofaEvents=[],curType="",curPlace="";
+function el(id){return document.getElementById(id)}
+function list(o){return Object.keys(o||{}).map(function(k){var x=(o[k]&&typeof o[k]==
