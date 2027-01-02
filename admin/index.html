@@ -7,134 +7,197 @@ body{margin:0;font-family:Arial;background:#071827;color:#fff}
 header{background:#0b2239;padding:18px;text-align:center}
 h1{margin:0;font-size:23px}main{padding:15px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{border:0;border-radius:12px;padding:15px;background:#06b6d4;
-font-weight:bold;font-size:15px}
+button{border:0;border-radius:12px;padding:15px;background:#06b6d4;font-weight:bold;font-size:15px}
 .menu{padding:28px 8px;background:#102a43;color:#fff}
 .add{width:100%;background:#22c55e;margin-bottom:14px}
 .back{background:#334155;color:#fff;margin-bottom:14px}
 .row{background:#102a43;border-radius:14px;padding:15px;margin:11px 0}
-.row b{font-size:17px}.actions{display:flex;gap:8px;margin-top:12px}
+.actions{display:flex;gap:8px;margin-top:12px}
 .actions button{flex:1;padding:12px}
-.open{background:#06b6d4}.edit{background:#facc15}.del{background:#ef4444;color:#fff}
+.edit{background:#facc15}.del{background:#ef4444;color:#fff}
 small{color:#b6c6d6;word-break:break-all}
-input,select{width:100%;box-sizing:border-box;padding:14px;margin:8px 0 15px;
-border:0;border-radius:11px;font-size:16px}
 </style></head><body>
 <header><h1>⚽ GoLiveSports Admin</h1></header>
-<main id="app"></main>
+<main id="app">
+<div class="grid">
+<button class="menu" onclick="openType('events')">🔴<br><br>EVENTS</button>
+<button class="menu" onclick="openType('categories')">📺<br><br>CATEGORIES</button>
+<button class="menu" onclick="openType('sports')">🏆<br><br>SPORTS</button>
+<button class="menu" onclick="openType('categories')">📡<br><br>CHANNELS</button>
+<button class="menu" onclick="openType('events')">⚽<br><br>LIVE MATCHES</button>
+<button class="menu" onclick="location.reload()">🔄<br><br>REFRESH</button>
+</div>
+</main>
 
 <script>
-const BASE="https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app/golive2";
-const preset={
-categories:["Europe","England","France","Spain","Italy","Germany","Portugal",
-"Netherlands","Belgium","Turkey","USA","Canada","Mexico","Brazil","Argentina",
-"Colombia","India","Pakistan","Bangladesh","Saudi Arabia","UAE","Qatar","America",
-"Asia","Movies","Kids","News","Music","Radio FM","Africa","Burundi","Rwanda",
-"Tanzania","Kenya","Uganda","DR Congo","South Africa","Nigeria","Ghana","Cameroon",
-"Senegal","Morocco","Egypt","Algeria"],
-sports:["Football","Basketball","Tennis","Cricket","Rugby","Volleyball","Handball",
-"Ice Hockey","Boxing","WWE","Formula 1","MotoGP","Golf","Table Tennis","Badminton",
-"UFC / MMA","Baseball","American Football","Cycling","Swimming"]
+var BASE="https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app/golive2";
+var preset={
+categories:["Europe","England","France","Spain","Italy","Germany","Portugal","Netherlands","Belgium","Turkey","USA","Canada","Mexico","Brazil","Argentina","Colombia","India","Pakistan","Bangladesh","Saudi Arabia","UAE","Qatar","America","Asia","Movies","Kids","News","Music","Radio FM","Africa","Burundi","Rwanda","Tanzania","Kenya","Uganda","DR Congo","South Africa","Nigeria","Ghana","Cameroon","Senegal","Morocco","Egypt","Algeria"],
+sports:["Football","Basketball","Tennis","Cricket","Rugby","Volleyball","Handball","Ice Hockey","Boxing","WWE","Formula 1","MotoGP","Golf","Table Tennis","Badminton","UFC / MMA","Baseball","American Football","Cycling","Swimming"]
 };
-let data={},type="",place="",channelId="",channelName="";
-const app=document.getElementById("app");
-const esc=s=>String(s||"").replace(/'/g,"\\'");
+var data={},type="",place="",channelId="",channelName="";
+var app=document.getElementById("app");
 
-async function load(){data=await fetch(BASE+".json").then(r=>r.json()).catch(()=>null)||{}}
-async function api(path,method="GET",body){
- let r=await fetch(`${BASE}/${path}.json`,{method,
- body:body?JSON.stringify(body):undefined});
- if(!r.ok)alert("Firebase yanse: "+r.status);
- await load();return r;
+function esc(s){return String(s||"").replace(/'/g,"\\'")}
+function load(){
+ return fetch(BASE+".json").then(function(r){return r.json()})
+ .then(function(x){data=x||{}}).catch(function(){data={}});
 }
-function home(){
- app.innerHTML=`<div class="grid">
- <button class="menu" onclick="openType('events')">🔴<br><br>EVENTS</button>
- <button class="menu" onclick="openType('categories')">📺<br><br>CATEGORIES</button>
- <button class="menu" onclick="openType('sports')">🏆<br><br>SPORTS</button>
- <button class="menu" onclick="alert('Channels ziri muri Categories na Sports')">📡<br><br>CHANNELS</button>
- <button class="menu" onclick="openType('events')">⚽<br><br>LIVE MATCHES</button>
- <button class="menu" onclick="location.reload()">🔄<br><br>REFRESH</button>
- </div>`;
+function api(path,method,body){
+ return fetch(BASE+"/"+path+".json",{method:method,
+ body:body?JSON.stringify(body):undefined})
+ .then(function(r){if(!r.ok)alert("Firebase yanse: "+r.status);return load()});
 }
-async function openType(t){
- type=t;await load();
- if(t==="events")return eventsPage();
- let names=[...new Set([...preset[t],...Object.keys(data[t]||{})])];
- app.innerHTML=`<button class="back" onclick="home()">← BACK</button>
- <h2>${t==="categories"?"📺 Categories":"🏆 Sports"}</h2>
- <button class="add" onclick="addPlace()">➕ ADD NEW ${t==="categories"?"CATEGORY":"SPORT"}</button>
- ${names.map(n=>{
-  let count=Object.keys(data[t]?.[n]?.channels||{}).length;
-  return `<div class="row"><b>${n}</b><br><small>${count} channels</small>
-  <div class="actions">
-  <button class="open" onclick="openPlace('${esc(n)}')">Open</button>
-  <button class="del" onclick="deletePlace('${esc(n)}')">Delete</button>
-  </div></div>`}).join("")}`;
+function home(){location.href=location.pathname+"?v=11"}
+function openType(t){
+ type=t;
+ load().then(function(){
+  if(t==="events"){eventsPage();return}
+  var names=preset[t].slice();
+  Object.keys(data[t]||{}).forEach(function(n){
+   if(names.indexOf(n)<0)names.push(n);
+  });
+  var html='<button class="back" onclick="home()">← BACK</button>';
+  html+="<h2>"+(t==="categories"?"📺 Categories":"🏆 Sports")+"</h2>";
+  html+='<button class="add" onclick="addPlace()">➕ ADD NEW</button>';
+  names.forEach(function(n){
+   var obj=(data[t]||{})[n]||{};
+   var count=Object.keys(obj.channels||{}).length;
+   html+='<div class="row"><b>'+n+'</b><br><small>'+count+' channels</small>';
+   html+='<div class="actions">';
+   html+='<button onclick="openPlace(\''+esc(n)+'\')">Open</button>';
+   html+='<button class="del" onclick="deletePlace(\''+esc(n)+'\')">Delete</button>';
+   html+="</div></div>";
+  });
+  app.innerHTML=html;
+ });
 }
-async function addPlace(){
- let name=prompt("Izina rishasha:");if(!name)return;
- await api(`${type}/${encodeURIComponent(name)}`,"PUT",{name,channels:{}});
- openType(type);
+function addPlace(){
+ var name=prompt("Izina rishasha:");if(!name)return;
+ api(type+"/"+encodeURIComponent(name),"PUT",{name:name})
+ .then(function(){openType(type)});
 }
-async function deletePlace(name){
- if(!confirm("Usibe "+name+" na channels zayo?"))return;
- await api(`${type}/${encodeURIComponent(name)}`,"DELETE");openType(type);
+function deletePlace(name){
+ if(!confirm("Usibe "+name+"?"))return;
+ api(type+"/"+encodeURIComponent(name),"DELETE")
+ .then(function(){openType(type)});
 }
-async function openPlace(name){
- place=name;await load();
- let channels=data[type]?.[place]?.channels||{};
- app.innerHTML=`<button class="back" onclick="openType('${type}')">← BACK</button>
- <h2>${place}</h2>
- <button class="add" onclick="addChannel()">➕ ADD NEW CHANNEL</button>
- ${Object.entries(channels).map(([id,c])=>`
- <div class="row"><b>📺 ${c.name}</b><br>
- <small>${Object.keys(c.links||{}).length} links</small>
- <div class="actions">
- <button class="open" onclick="openChannel('${id}','${esc(c.name)}')">Open</button>
- <button class="edit" onclick="editChannel('${id}','${esc(c.name)}')">Edit</button>
- <button class="del" onclick="deleteChannel('${id}')">Delete</button>
- </div></div>`).join("")||"<p>Nta channel irimwo</p>"}`;
+function openPlace(name){
+ place=name;
+ load().then(function(){
+  var obj=(data[type]||{})[place]||{};
+  var channels=obj.channels||{};
+  var html='<button class="back" onclick="openType(\''+type+'\')">← BACK</button>';
+  html+="<h2>"+place+"</h2>";
+  html+='<button class="add" onclick="addChannel()">➕ ADD NEW CHANNEL</button>';
+  var ids=Object.keys(channels);
+  if(!ids.length)html+="<p>Nta channel irimwo</p>";
+  ids.forEach(function(id){
+   var c=channels[id];
+   var count=Object.keys(c.links||{}).length;
+   html+='<div class="row"><b>📺 '+c.name+'</b><br><small>'+count+' links</small>';
+   html+='<div class="actions">';
+   html+='<button onclick="openChannel(\''+id+'\',\''+esc(c.name)+'\')">Open</button>';
+   html+='<button class="edit" onclick="editChannel(\''+id+'\',\''+esc(c.name)+'\')">Edit</button>';
+   html+='<button class="del" onclick="deleteChannel(\''+id+'\')">Delete</button>';
+   html+="</div></div>";
+  });
+  app.innerHTML=html;
+ });
 }
-async function addChannel(){
- let name=prompt("Channel name:");if(!name)return;
- let obj=type==="categories"?{name,category:place,links:{}}:{name,sport:place,links:{}};
- await api(`${type}/${encodeURIComponent(place)}/channels`,"POST",obj);
- openPlace(place);
+function addChannel(){
+ var name=prompt("Channel name:");if(!name)return;
+ var obj={name:name,links:{}};
+ if(type==="categories")obj.category=place;else obj.sport=place;
+ api(type+"/"+encodeURIComponent(place)+"/channels","POST",obj)
+ .then(function(){openPlace(place)});
 }
-async function editChannel(id,old){
- let name=prompt("Channel name:",old);if(!name)return;
- await api(`${type}/${encodeURIComponent(place)}/channels/${id}`,"PATCH",{name});
- openPlace(place);
+function editChannel(id,old){
+ var name=prompt("Channel name:",old);if(!name)return;
+ api(type+"/"+encodeURIComponent(place)+"/channels/"+id,"PATCH",{name:name})
+ .then(function(){openPlace(place)});
 }
-async function deleteChannel(id){
+function deleteChannel(id){
  if(!confirm("Usibe iyi channel?"))return;
- await api(`${type}/${encodeURIComponent(place)}/channels/${id}`,"DELETE");
- openPlace(place);
+ api(type+"/"+encodeURIComponent(place)+"/channels/"+id,"DELETE")
+ .then(function(){openPlace(place)});
 }
-async function openChannel(id,name){
- channelId=id;channelName=name;await load();
- let c=data[type]?.[place]?.channels?.[id]||{};
- app.innerHTML=`<button class="back" onclick="openPlace('${esc(place)}')">← BACK</button>
- <h2>📺 ${name}</h2>
- <button class="add" onclick="addLink()">➕ ADD NEW LINK</button>
- ${Object.entries(c.links||{}).map(([lid,l])=>`
- <div class="row"><b>🔗 ${l.name||"Link"}</b><br><small>${l.url}</small>
- <div class="actions">
- <button class="edit" onclick="editLink('${lid}','${esc(l.name)}','${esc(l.url)}')">Edit</button>
- <button class="del" onclick="deleteLink('${lid}')">Delete</button>
- </div></div>`).join("")||"<p>Nta link irimwo</p>"}`;
+function channelPath(){
+ return type+"/"+encodeURIComponent(place)+"/channels/"+channelId;
 }
-function channelPath(){return `${type}/${encodeURIComponent(place)}/channels/${channelId}`}
-async function addLink(){
- let name=prompt("Link name:","Server 1");if(!name)return;
- let url=prompt("Stream link (.m3u8):");if(!url)return;
- await api(`${channelPath()}/links`,"POST",{name,url});
- await api(channelPath(),"PATCH",{url});
- openChannel(channelId,channelName);
+function openChannel(id,name){
+ channelId=id;channelName=name;
+ load().then(function(){
+  var obj=(data[type]||{})[place]||{};
+  var c=(obj.channels||{})[id]||{};
+  var links=c.links||{};
+  var html='<button class="back" onclick="openPlace(\''+esc(place)+'\')">← BACK</button>';
+  html+="<h2>📺 "+name+"</h2>";
+  html+='<button class="add" onclick="addLink()">➕ ADD NEW LINK</button>';
+  var ids=Object.keys(links);
+  if(!ids.length)html+="<p>Nta link irimwo</p>";
+  ids.forEach(function(lid){
+   var l=links[lid];
+   html+='<div class="row"><b>🔗 '+(l.name||"Link")+'</b><br><small>'+l.url+'</small>';
+   html+='<div class="actions">';
+   html+='<button class="edit" onclick="editLink(\''+lid+'\',\''+esc(l.name)+'\',\''+esc(l.url)+'\')">Edit</button>';
+   html+='<button class="del" onclick="deleteLink(\''+lid+'\')">Delete</button>';
+   html+="</div></div>";
+  });
+  app.innerHTML=html;
+ });
 }
-async function editLink(id,name,url){
+function addLink(){
+ var name=prompt("Link name:","Server 1");if(!name)return;
+ var url=prompt("Stream link (.m3u8):");if(!url)return;
+ api(channelPath()+"/links","POST",{name:name,url:url})
+ .then(function(){return api(channelPath(),"PATCH",{url:url})})
+ .then(function(){openChannel(channelId,channelName)});
+}
+function editLink(id,name,url){
  name=prompt("Link name:",name);if(!name)return;
  url=prompt("Stream link:",url);if(!url)return;
- await api(`${channelPath()}/links/${id}`,"PUT",{name,url});
- await api(channelPath(),"PATCH",{url});
+ api(channelPath()+"/links/"+id,"PUT",{name:name,url:url})
+ .then(function(){return api(channelPath(),"PATCH",{url:url})})
+ .then(function(){openChannel(channelId,channelName)});
+}
+function deleteLink(id){
+ if(!confirm("Usibe iyi link?"))return;
+ api(channelPath()+"/links/"+id,"DELETE")
+ .then(function(){openChannel(channelId,channelName)});
+}
+function eventsPage(){
+ var events=data.events||{};
+ var html='<button class="back" onclick="home()">← BACK</button>';
+ html+="<h2>🔴 Events</h2>";
+ html+='<button class="add" onclick="addEvent()">➕ ADD NEW EVENT</button>';
+ var ids=Object.keys(events);
+ if(!ids.length)html+="<p>Nta event irimwo</p>";
+ ids.forEach(function(id){
+  var e=events[id];
+  html+='<div class="row"><b>⚽ '+e.name+'</b><br><small>'+(e.sport||"")+'</small>';
+  html+='<div class="actions">';
+  html+='<button class="edit" onclick="editEvent(\''+id+'\',\''+esc(e.name)+'\')">Edit</button>';
+  html+='<button class="del" onclick="deleteEvent(\''+id+'\')">Delete</button>';
+  html+="</div></div>";
+ });
+ app.innerHTML=html;
+}
+function addEvent(){
+ var name=prompt("Match name:");if(!name)return;
+ var sport=prompt("Sport:","Football")||"Football";
+ var url=prompt("Stream link (.m3u8):")||"";
+ api("events","POST",{name:name,sport:sport,url:url})
+ .then(function(){openType("events")});
+}
+function editEvent(id,old){
+ var name=prompt("Match name:",old);if(!name)return;
+ var url=prompt("Stream link:")||"";
+ api("events/"+id,"PATCH",{name:name,url:url})
+ .then(function(){openType("events")});
+}
+function deleteEvent(id){
+ if(!confirm("Usibe iyi event?"))return;
+ api("events/"+id,"DELETE").then(function(){openType("events")});
+}
+</script></body></html>
