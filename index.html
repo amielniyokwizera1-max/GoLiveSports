@@ -1,122 +1,99 @@
-<!DOCTYPE html>
-<html><head><meta charset="UTF-8">
+<!DOCTYPE html><html><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GoLiveSports</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <style>
-body{margin:0;font-family:Arial;background:#071827;color:#fff;padding-bottom:82px}
-header{position:sticky;top:0;background:#071827;padding:16px;z-index:5}
-.logo{font-size:25px;font-weight:900}.logo span{color:#facc15}
-input{width:100%;box-sizing:border-box;padding:13px;border:0;border-radius:12px;margin-top:12px}
-main{padding:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#102a43;border-radius:16px;padding:17px;min-height:82px}
-.card b{font-size:17px}.card p{color:#b6c6d6;margin:7px 0}
-button{border:0;border-radius:11px;padding:12px;background:#06b6d4;font-weight:bold;width:100%}
-nav{position:fixed;bottom:0;left:0;right:0;background:#0b2239;display:grid;grid-template-columns:repeat(4,1fr);padding:9px;z-index:9}
-nav button{background:none;color:#fff}
-#player{display:none;position:fixed;inset:0;background:#000;z-index:20;padding:14px}
-video{width:100%;max-height:75vh;background:#111}
-.close{background:#ef4444;color:#fff;margin-top:12px}
-.empty{grid-column:1/-1;text-align:center;color:#b6c6d6;padding:28px;background:#102a43;border-radius:16px}
-.live{color:#fb7185;font-weight:bold}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#071827;color:#fff;padding-bottom:82px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px;background:#0b2239}
+header h1{margin:0;font-size:25px}header span{font-size:25px;margin-left:20px}
+.banner{margin:12px;padding:13px;border:1px solid #155e7a;border-radius:9px;background:#102a43;font-weight:bold}
+.chips{display:flex;gap:10px;overflow-x:auto;padding:4px 12px}
+.chip{min-width:82px;text-align:center;padding:12px 8px;border:1px solid #155e7a;border-radius:14px;background:#0d2b45;position:relative}
+.chip.on{border:2px solid #06b6d4}.badge{position:absolute;top:4px;left:6px;background:#ef4444;border-radius:50%;padding:2px 6px;font-size:11px}
+.filters{display:flex;gap:10px;padding:12px}.filters button{flex:1}
+button{background:#102a43;color:#fff;border:1px solid #155e7a;border-radius:22px;padding:13px;font-weight:bold}
+button.on{border:2px solid #06b6d4;color:#67e8f9}
+.card{margin:11px 12px;padding:14px;border:1px solid #155e7a;border-radius:13px;background:#0a2036}
+.league{font-size:18px;font-weight:bold;border-bottom:1px solid #155e7a;padding-bottom:10px}
+.match{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:14px;text-align:center}
+.team{flex:1}.team img{width:55px;height:55px;object-fit:contain}.vs{font-size:22px;font-weight:bold}
+.live{color:#fb7185;font-size:13px}.time{font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.box{padding:24px 8px;text-align:center;border:1px solid #155e7a;border-radius:14px;background:#102a43;font-weight:bold}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0b2239;padding:8px 4px;z-index:5}
+nav button{flex:1;border:0;background:transparent;font-size:12px;padding:9px 2px}
+nav button.on{background:#06b6d4;color:#fff;border-radius:28px}
+#playerPage{display:none;position:fixed;inset:0;background:#071827;z-index:10;overflow:auto}
+video{width:100%;aspect-ratio:16/9;background:#000}
+.server{margin:6px;background:#102a43}.server.on{background:#06b6d4}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:20;align-items:center;justify-content:center}
+.modalBox{width:88%;max-height:75%;overflow:auto;background:#102a43;border-radius:14px;padding:18px}
+.modalBox button{display:block;width:100%;margin:9px 0;text-align:left;border-radius:9px}
+input{width:calc(100% - 24px);margin:0 12px;padding:14px;border-radius:11px;border:1px solid #155e7a;background:#0d2b45;color:#fff}
 </style></head><body>
-<header><div class="logo">GO<span>LIVE</span>SPORTS 📺</div>
-<input id="q" placeholder="Search..." oninput="draw()"></header>
-<main id="main"></main>
-
-<div id="player"><h2 id="pTitle"></h2>
-<video id="video" controls autoplay playsinline></video>
-<button class="close" onclick="closePlayer()">Close Player ✖</button></div>
-
+<header><h1>GoLiveSports</h1><div><span onclick="showFav()">★</span><span onclick="loadData()">↻</span><span onclick="toggleSearch()">🔍</span></div></header>
+<div id="searchBox" style="display:none"><input placeholder="Search" oninput="searchText=this.value.toLowerCase();render()"></div>
+<main id="app"><p style="padding:15px">Loading...</p></main>
 <nav>
-<button onclick="page('home')">🏠<br>Home</button>
-<button onclick="page('live')">⚽<br>Live</button>
-<button onclick="page('sports')">🏆<br>Sports</button>
-<button onclick="page('channels')">📺<br>Channels</button>
+<button id="nav-events" class="on" onclick="go('events')">⚡<br>Live Events</button>
+<button id="nav-categories" onclick="go('categories')">📺<br>Categories</button>
+<button id="nav-sports" onclick="go('sports')">⚽<br>Sports</button>
+<button id="nav-highlights" onclick="go('highlights')">▶️<br>Highlights</button>
+<button id="nav-settings" onclick="go('settings')">⚙️<br>Settings</button>
 </nav>
-
+<div id="playerPage">
+<button onclick="closePlayer()" style="margin:10px">← BACK</button>
+<video id="video" controls autoplay playsinline></video>
+<div id="servers"></div><div id="playerInfo" style="padding:15px"></div>
+<div id="moreEvents"></div>
+</div>
+<div id="modal"><div class="modalBox"><h3>Multiple links available</h3>
+<div id="modalLinks"></div><button onclick="closeModal()">CANCEL</button></div></div>
 <script>
-const DB="https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app/golive2.json";
-const categories=[
-["🇪🇺","Europe"],["🇬🇧","England"],["🇫🇷","France"],["🇪🇸","Spain"],
-["🇮🇹","Italy"],["🇩🇪","Germany"],["🇵🇹","Portugal"],["🇳🇱","Netherlands"],
-["🇧🇪","Belgium"],["🇹🇷","Turkey"],["🇺🇸","USA"],["🇨🇦","Canada"],
-["🇲🇽","Mexico"],["🇧🇷","Brazil"],["🇦🇷","Argentina"],["🇨🇴","Colombia"],
-["🇮🇳","India"],["🇵🇰","Pakistan"],["🇧🇩","Bangladesh"],["🇸🇦","Saudi Arabia"],
-["🇦🇪","UAE"],["🇶🇦","Qatar"],["🌎","America"],["🌏","Asia"],
-["🎬","Movies"],["👶","Kids"],["📰","News"],["🎵","Music"],["📻","Radio FM"],
-["🌍","Africa"],["🇧🇮","Burundi"],["🇷🇼","Rwanda"],["🇹🇿","Tanzania"],
-["🇰🇪","Kenya"],["🇺🇬","Uganda"],["🇨🇩","DR Congo"],["🇿🇦","South Africa"],
-["🇳🇬","Nigeria"],["🇬🇭","Ghana"],["🇨🇲","Cameroon"],["🇸🇳","Senegal"],
-["🇲🇦","Morocco"],["🇪🇬","Egypt"],["🇩🇿","Algeria"]
-];
-const sports=[
-["⚽","Football"],["🏀","Basketball"],["🎾","Tennis"],["🏏","Cricket"],
-["🏉","Rugby"],["🏐","Volleyball"],["🤾","Handball"],["🏒","Ice Hockey"],
-["🥊","Boxing"],["🤼","WWE"],["🏎️","Formula 1"],["🏍️","MotoGP"],
-["⛳","Golf"],["🏓","Table Tennis"],["🏸","Badminton"],["🥋","UFC / MMA"],
-["⚾","Baseball"],["🏈","American Football"],["🚴","Cycling"],["🏊","Swimming"]
-];
-let mode="home",selected="",data={};
-fetch(DB).then(r=>r.json()).then(x=>{data=x||{};draw()}).catch(()=>draw());
-function page(m){mode=m;selected="";window.scrollTo(0,0);draw()}
-function list(x){return x?Object.values(x):[]}
-function esc(s){return String(s||"").replace(/'/g,"\\'")}
-function eventCards(q){
- let ev=list(data.events).filter(e=>e.name.toLowerCase().includes(q));
- return ev.length?ev.map(e=>`<div class="card"><b>⚽ ${e.name}</b>
- <p>${e.sport||"Football"} ${e.time?"• "+e.time:""}</p><p class="live">🔴 LIVE</p>
- <button onclick="play('${esc(e.name)}','${esc(e.url)}')">Watch</button></div>`).join("")
- :`<div class="empty">No live match yet<br><small>Matches tuzoshira muri Admin zizoboneka hano</small></div>`;
+var BASE="https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app/golive2";
+var data={},page="events",sportFilter="All",filter="All",searchText="",current=null,hls=null;
+var app=document.getElementById("app");
+var icons={All:"◎",football:"⚽",Football:"⚽",cricket:"🏏",Cricket:"🏏",basketball:"🏀",Basketball:"🏀",tennis:"🎾",Tennis:"🎾",rugby:"🏉",boxing:"🥊",mma:"🥊"};
+function list(o){return Object.keys(o||{}).map(function(k){var x=o[k];x._id=k;return x})}
+function events(){return list(data.events)}
+function channels(type){var out=[];list(data[type]).forEach(function(p){list(p.channels).forEach(function(c){c.place=p._id;out.push(c)})});return out}
+function loadData(){fetch(BASE+".json").then(function(r){return r.json()}).then(function(x){data=x||{};render()}).catch(function(){app.innerHTML="<p style='padding:15px'>Network error</p>"})}
+function go(p){page=p;document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("on")});document.getElementById("nav-"+p).classList.add("on");render()}
+function toggleSearch(){var s=document.getElementById("searchBox");s.style.display=s.style.display==="none"?"block":"none"}
+function showFav(){alert("Favorites ★")}
+function render(){
+ if(page==="events")return renderEvents();
+ if(page==="categories")return renderPlaces("categories");
+ if(page==="sports")return renderPlaces("sports");
+ if(page==="highlights")return renderHighlights();
+ renderSettings();
 }
-function itemCards(items,q){
- return items.filter(x=>x[1].toLowerCase().includes(q)).map(x=>
- `<div class="card" onclick="selected='${x[1]}';draw()">
- <b>${x[0]} ${x[1]}</b><p>Tap to open</p><button>Open</button></div>`).join("");
+function renderEvents(){
+ var ev=events().filter(function(e){return (sportFilter==="All"||e.sport===sportFilter)&&e.name.toLowerCase().indexOf(searchText)>-1});
+ var sports=["All"];events().forEach(function(e){if(e.sport&&sports.indexOf(e.sport)<0)sports.push(e.sport)});
+ var h='<div class="banner">'+((data.settings||{}).message||"MULTI-SCREEN SUPPORT! GoLiveSports")+'</div><div class="chips">';
+ sports.forEach(function(s){var n=s==="All"?events().length:events().filter(function(e){return e.sport===s}).length;
+ h+='<div class="chip '+(sportFilter===s?"on":"")+'" onclick="sportFilter=\''+s+'\';render()"><span class="badge">'+n+'</span><div style="font-size:28px">'+(icons[s]||"🏆")+'</div>'+s+'</div>'});
+ h+='</div><div class="filters"><button class="'+(filter==="All"?"on":"")+'" onclick="filter=\'All\';render()">✓ All ('+events().length+')</button><button class="'+(filter==="Live"?"on":"")+'" onclick="filter=\'Live\';render()">🔴 Live ('+events().length+')</button><button class="'+(filter==="Today"?"on":"")+'" onclick="filter=\'Today\';render()">📅 Today ('+events().length+')</button></div>';
+ if(!ev.length)h+="<p style='padding:15px'>Nta nkino</p>";
+ ev.forEach(function(e){var p=e.name.split(" vs ");
+ h+='<div class="card" onclick="openItem(\'event\',\''+e._id+'\')"><div class="league">'+(icons[e.sport]||"🏆")+' '+(e.sport||"")+' | '+(e.league||"")+'</div><div class="match"><div class="live">Live</div><div class="team"><img src="'+(e.homeLogo||"")+'"><div>'+(p[0]||e.name)+'</div></div><div class="vs">VS</div><div class="team"><img src="'+(e.awayLogo||"")+'"><div>'+(p[1]||"")+'</div></div><div class="time">'+(e.time||"")+'</div></div></div>'});
+ app.innerHTML=h;
 }
-function channels(){
- let all=[...list(data.categories).flatMap(c=>list(c.channels)),
-          ...list(data.sports).flatMap(c=>list(c.channels))];
- return selected?all.filter(c=>
- (c.category||"").toLowerCase()===selected.toLowerCase()||
- (c.sport||"").toLowerCase()===selected.toLowerCase()):all;
+function renderPlaces(type){
+ var preset=type==="categories"?["Europe","England","France","Spain","Italy","Germany","Portugal","Netherlands","Belgium","Turkey","USA","Canada","Mexico","Brazil","Argentina","Colombia","India","Pakistan","Bangladesh","Saudi Arabia","UAE","Qatar","America","Asia","Movies","Kids","News","Music","Radio FM","Africa","Burundi","Rwanda","Tanzania","Kenya","Uganda","DR Congo","South Africa","Nigeria","Ghana","Cameroon","Senegal","Morocco","Egypt","Algeria"]:["Football","Basketball","Tennis","Cricket","Rugby","Volleyball","Handball","Ice Hockey","Boxing","WWE","Formula 1","MotoGP","Golf","Table Tennis","Badminton","UFC / MMA","Baseball","American Football","Cycling","Swimming"];
+ var names=preset.slice();Object.keys(data[type]||{}).forEach(function(n){if(names.indexOf(n)<0)names.push(n)});
+ app.innerHTML='<div class="grid">'+names.map(function(n){var c=Object.keys(((data[type]||{})[n]||{}).channels||{}).length;
+ return '<div class="box" onclick="openPlace(\''+type+'\',\''+n.replace(/'/g,"\\'")+'\')">'+(type==="categories"?"📺":"🏆")+'<br><br>'+n+'<br><small>'+c+' channels</small></div>'}).join("")+'</div>';
 }
-function draw(){
- const q=document.getElementById("q").value.toLowerCase();
- const main=document.getElementById("main");
- if(selected||mode==="channels"){
-  let ch=channels().filter(c=>c.name.toLowerCase().includes(q));
-  main.innerHTML=`<button onclick="selected='';draw()" style="width:auto">← Back</button>
-  <h2>${selected||"📺 Channels"}</h2><div class="grid">${
-  ch.length?ch.map(c=>`<div class="card"><b>📺 ${c.name}</b>
-  <p>${c.category||c.sport||""}</p>
-  <button onclick="play('${esc(c.name)}','${esc(c.url)}')">Open Channel</button></div>`).join("")
-  :`<div class="empty">No channel yet in ${selected||"Channels"}</div>`}</div>`;
-  return;
- }
- if(mode==="live"){
-  main.innerHTML=`<h2>🔴 Live Events</h2><div class="grid">${eventCards(q)}</div>`;return;
- }
- if(mode==="sports"){
-  main.innerHTML=`<h2>🏆 Sports</h2><div class="grid">${itemCards(sports,q)}</div>`;return;
- }
- main.innerHTML=`
- <h2>🔴 Live Events</h2>
- <div class="grid">${eventCards(q)}</div>
- <h2>📺 Categories</h2>
- <div class="grid">${itemCards(categories,q)}</div>
- <h2>🏆 Sports</h2>
- <div class="grid">${itemCards(sports,q)}</div>`;
+function openPlace(type,name){
+ var ch=list(((data[type]||{})[name]||{}).channels);
+ app.innerHTML='<button style="margin:12px" onclick="render()">← BACK</button><h2 style="padding:0 14px">'+name+'</h2>'+
+ (ch.map(function(c){return '<div class="card" onclick="openChannel(\''+type+'\',\''+name.replace(/'/g,"\\'")+'\',\''+c._id+'\')"><b>📺 '+c.name+'</b></div>'}).join("")||"<p style='padding:15px'>Nta channel</p>");
 }
-function play(name,url){
- if(!url)return alert("No stream link yet for "+name);
- document.getElementById("pTitle").textContent=name;
- const v=document.getElementById("video");v.src=url;
- document.getElementById("player").style.display="block";v.play().catch(()=>{});
+function getLinks(item){
+ var links=list(item.links).filter(function(l){return l.url});
+ if(!links.length&&item.url)links=[{name:"Server 1",url:item.url}];
+ return links;
 }
-function closePlayer(){
- const v=document.getElementById("video");
- v.pause();v.removeAttribute("src");v.load();
- document.getElementById("player").style.display="none";
-}
-draw();
-</script></body></html>
+function openItem(kind,id){var item=(data.events||{})[id];if(item)choose
