@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GoLiveSports</title>
 <style>
-body{margin:0;font-family:Arial;background:#071827;color:#fff;padding-bottom:78px}
+body{margin:0;font-family:Arial;background:#071827;color:#fff;padding-bottom:82px}
 header{position:sticky;top:0;background:#071827;padding:16px;z-index:5}
 .logo{font-size:25px;font-weight:900}.logo span{color:#facc15}
 input{width:100%;box-sizing:border-box;padding:13px;border:0;border-radius:12px;margin-top:12px}
@@ -16,11 +16,12 @@ nav button{background:none;color:#fff}
 #player{display:none;position:fixed;inset:0;background:#000;z-index:20;padding:14px}
 video{width:100%;max-height:75vh;background:#111}
 .close{background:#ef4444;color:#fff;margin-top:12px}
-.empty{grid-column:1/-1;text-align:center;color:#b6c6d6;padding:35px}
+.empty{grid-column:1/-1;text-align:center;color:#b6c6d6;padding:28px;background:#102a43;border-radius:16px}
+.live{color:#fb7185;font-weight:bold}
 </style></head><body>
 <header><div class="logo">GO<span>LIVE</span>SPORTS 📺</div>
 <input id="q" placeholder="Search..." oninput="draw()"></header>
-<main><h2 id="title">Categories</h2><div id="grid" class="grid"></div></main>
+<main id="main"></main>
 
 <div id="player"><h2 id="pTitle"></h2>
 <video id="video" controls autoplay playsinline></video>
@@ -34,4 +35,88 @@ video{width:100%;max-height:75vh;background:#111}
 </nav>
 
 <script>
-const DB="https://golivesports-3ebe2-default
+const DB="https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app/golive2.json";
+const categories=[
+["🇪🇺","Europe"],["🇬🇧","England"],["🇫🇷","France"],["🇪🇸","Spain"],
+["🇮🇹","Italy"],["🇩🇪","Germany"],["🇵🇹","Portugal"],["🇳🇱","Netherlands"],
+["🇧🇪","Belgium"],["🇹🇷","Turkey"],["🇺🇸","USA"],["🇨🇦","Canada"],
+["🇲🇽","Mexico"],["🇧🇷","Brazil"],["🇦🇷","Argentina"],["🇨🇴","Colombia"],
+["🇮🇳","India"],["🇵🇰","Pakistan"],["🇧🇩","Bangladesh"],["🇸🇦","Saudi Arabia"],
+["🇦🇪","UAE"],["🇶🇦","Qatar"],["🌎","America"],["🌏","Asia"],
+["🎬","Movies"],["👶","Kids"],["📰","News"],["🎵","Music"],["📻","Radio FM"],
+["🌍","Africa"],["🇧🇮","Burundi"],["🇷🇼","Rwanda"],["🇹🇿","Tanzania"],
+["🇰🇪","Kenya"],["🇺🇬","Uganda"],["🇨🇩","DR Congo"],["🇿🇦","South Africa"],
+["🇳🇬","Nigeria"],["🇬🇭","Ghana"],["🇨🇲","Cameroon"],["🇸🇳","Senegal"],
+["🇲🇦","Morocco"],["🇪🇬","Egypt"],["🇩🇿","Algeria"]
+];
+const sports=[
+["⚽","Football"],["🏀","Basketball"],["🎾","Tennis"],["🏏","Cricket"],
+["🏉","Rugby"],["🏐","Volleyball"],["🤾","Handball"],["🏒","Ice Hockey"],
+["🥊","Boxing"],["🤼","WWE"],["🏎️","Formula 1"],["🏍️","MotoGP"],
+["⛳","Golf"],["🏓","Table Tennis"],["🏸","Badminton"],["🥋","UFC / MMA"],
+["⚾","Baseball"],["🏈","American Football"],["🚴","Cycling"],["🏊","Swimming"]
+];
+let mode="home",selected="",data={};
+fetch(DB).then(r=>r.json()).then(x=>{data=x||{};draw()}).catch(()=>draw());
+function page(m){mode=m;selected="";window.scrollTo(0,0);draw()}
+function list(x){return x?Object.values(x):[]}
+function esc(s){return String(s||"").replace(/'/g,"\\'")}
+function eventCards(q){
+ let ev=list(data.events).filter(e=>e.name.toLowerCase().includes(q));
+ return ev.length?ev.map(e=>`<div class="card"><b>⚽ ${e.name}</b>
+ <p>${e.sport||"Football"} ${e.time?"• "+e.time:""}</p><p class="live">🔴 LIVE</p>
+ <button onclick="play('${esc(e.name)}','${esc(e.url)}')">Watch</button></div>`).join("")
+ :`<div class="empty">No live match yet<br><small>Matches tuzoshira muri Admin zizoboneka hano</small></div>`;
+}
+function itemCards(items,q){
+ return items.filter(x=>x[1].toLowerCase().includes(q)).map(x=>
+ `<div class="card" onclick="selected='${x[1]}';draw()">
+ <b>${x[0]} ${x[1]}</b><p>Tap to open</p><button>Open</button></div>`).join("");
+}
+function channels(){
+ let all=[...list(data.categories).flatMap(c=>list(c.channels)),
+          ...list(data.sports).flatMap(c=>list(c.channels))];
+ return selected?all.filter(c=>
+ (c.category||"").toLowerCase()===selected.toLowerCase()||
+ (c.sport||"").toLowerCase()===selected.toLowerCase()):all;
+}
+function draw(){
+ const q=document.getElementById("q").value.toLowerCase();
+ const main=document.getElementById("main");
+ if(selected||mode==="channels"){
+  let ch=channels().filter(c=>c.name.toLowerCase().includes(q));
+  main.innerHTML=`<button onclick="selected='';draw()" style="width:auto">← Back</button>
+  <h2>${selected||"📺 Channels"}</h2><div class="grid">${
+  ch.length?ch.map(c=>`<div class="card"><b>📺 ${c.name}</b>
+  <p>${c.category||c.sport||""}</p>
+  <button onclick="play('${esc(c.name)}','${esc(c.url)}')">Open Channel</button></div>`).join("")
+  :`<div class="empty">No channel yet in ${selected||"Channels"}</div>`}</div>`;
+  return;
+ }
+ if(mode==="live"){
+  main.innerHTML=`<h2>🔴 Live Events</h2><div class="grid">${eventCards(q)}</div>`;return;
+ }
+ if(mode==="sports"){
+  main.innerHTML=`<h2>🏆 Sports</h2><div class="grid">${itemCards(sports,q)}</div>`;return;
+ }
+ main.innerHTML=`
+ <h2>🔴 Live Events</h2>
+ <div class="grid">${eventCards(q)}</div>
+ <h2>📺 Categories</h2>
+ <div class="grid">${itemCards(categories,q)}</div>
+ <h2>🏆 Sports</h2>
+ <div class="grid">${itemCards(sports,q)}</div>`;
+}
+function play(name,url){
+ if(!url)return alert("No stream link yet for "+name);
+ document.getElementById("pTitle").textContent=name;
+ const v=document.getElementById("video");v.src=url;
+ document.getElementById("player").style.display="block";v.play().catch(()=>{});
+}
+function closePlayer(){
+ const v=document.getElementById("video");
+ v.pause();v.removeAttribute("src");v.load();
+ document.getElementById("player").style.display="none";
+}
+draw();
+</script></body></html>
