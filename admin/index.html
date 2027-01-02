@@ -1,240 +1,126 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080a09">
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GoLiveSports Admin</title>
-
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#080a09;color:white;
- font-family:Arial,sans-serif;padding:16px
-}
-header{
- background:#171b19;padding:20px;
- border-radius:14px;margin-bottom:18px
-}
-h1{font-size:24px;color:#fff}
-h2{font-size:19px}
-.card{
- background:#171b19;padding:16px;
- border-radius:12px;margin-bottom:15px
-}
-input,textarea{
- width:100%;padding:13px;margin:8px 0;
- background:#080a09;color:white;
- border:1px solid #444;border-radius:8px;
- font-size:15px
-}
-textarea{min-height:90px}
-button{
- width:100%;padding:14px;margin:6px 0;
- border:0;border-radius:8px;
- background:#f5a623;color:#111;
- font-size:16px;font-weight:bold
-}
-.secondary{background:#303b36;color:white}
-.status{padding:12px;color:#8ce7be}
-.hidden{display:none}
-label{color:#ddd;font-weight:bold}
-</style>
-</head>
+body{margin:0;font-family:Arial;background:#111;color:#fff}
+header{background:#000;padding:16px;text-align:center}
+h1{margin:0;font-size:22px} #status{color:#0f0;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+button{background:#1e88e5;color:#fff;border:0;border-radius:10px;padding:20px 8px;font-weight:bold;font-size:15px}
+.page{display:none;padding:16px}.back{background:#333;padding:12px 18px}
+textarea,input,select{width:100%;box-sizing:border-box;margin:10px 0;padding:13px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;font-size:15px}
+textarea{min-height:55vh}.save{background:#0a0;width:100%}
+.match{background:#222;margin:10px 0;padding:12px;border-radius:10px;display:flex;gap:10px;align-items:center}
+.match img{width:34px;height:34px;object-fit:contain}
+small{color:#aaa}
+</style></head><body>
+<header><h1>⚽ GoLiveSports Admin</h1><div id="status">Connecting...</div></header>
 
-<body>
+<div id="home" class="grid"></div>
 
-<header>
-<h1>⚽ GoLiveSports Admin</h1>
-<p>Control your sports application</p>
-<div id="status" class="status">
-Connecting...
-</div>
-</header>
-
-<div class="card" id="login">
-<h2>🔐 Admin Login</h2>
-<input id="email" type="email"
-placeholder="Admin email">
-<input id="password" type="password"
-placeholder="Password">
-<button onclick="loginAdmin()">LOGIN</button>
+<div id="editor" class="page">
+<button class="back" onclick="showHome()">← BACK</button>
+<h2 id="title"></h2>
+<textarea id="value"></textarea>
+<button class="save" onclick="save()">💾 SAVE / PUSH UPDATE</button>
 </div>
 
-<div id="dashboard" class="hidden">
-
-<div class="card">
-<h2>📊 Dashboard</h2>
-<button class="secondary" onclick="loadData()">
-REFRESH DATA
-</button>
-<button class="secondary" onclick="logoutAdmin()">
-LOGOUT
-</button>
-</div>
-
-<div id="sections"></div>
-
+<div id="sofa" class="page">
+<button class="back" onclick="showHome()">← BACK</button>
+<h2>SOFASCORE</h2>
+<select id="sport">
+<option>football</option><option>basketball</option>
+<option>tennis</option><option>volleyball</option>
+<option>handball</option><option>ice-hockey</option>
+</select>
+<input id="search" placeholder="Search team..." oninput="drawMatches()">
+<button class="save" onclick="loadSofa()">🔄 REFRESH</button>
+<div id="matches"></div>
+<button class="save" onclick="addMatches()">➕ ADD SELECTED TO EVENTS</button>
 </div>
 
 <script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getDatabase,ref,onValue,update}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
- getDatabase,ref,get,set
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-import {
- getAuth,signInWithEmailAndPassword,
- onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-
-const firebaseConfig = {
-  apiKey: "AIzaSyA-akklxwlI1A317eWQ5ZOQqA2_sM4GlXo",
-  authDomain: "golivesports-3ebe2.firebaseapp.com",
-  databaseURL: "https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "golivesports-3ebe2",
-  storageBucket: "golivesports-3ebe2.firebasestorage.app",
-  messagingSenderId: "469544469623",
-  appId: "1:469544469623:web:2933ed2e1c05fc3c297272"
-};
-const app=initializeApp(firebaseConfig);
-const db=getDatabase(app);
-const auth=getAuth(app);
-
-const definitions={
- events:["Events","LIST"],
- categories:["Categories","LIST"],
- sports:["Sports","LIST"],
- highlights:["Highlights","LIST"],
- version:["App Version","TEXT"],
- whatsapp:["WhatsApp","TEXT"],
- download:["Download URL","TEXT"],
- website:["Website","TEXT"],
- message:["Message","TEXT"],
- messageurl:["Message URL","TEXT"],
- banner:["Banner","TEXT"],
- bannerurl:["Banner URL","TEXT"],
- adurl:["Advertisement URL","TEXT"],
- adrepeat:["Advertisement Repeat","TEXT"],
- adenable:["Advertisement Enable","TEXT"],
- scores:["SofaScore URL","TEXT"],
- notifications:["Notifications","LIST"],
- logos:["Category Logos","LIST"]
-};
-
-let currentData={};
-
-const status=document.getElementById("status");
-
-function say(message){
- status.textContent=message;
-}
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function createSections(){
- const box=document.getElementById("sections");
-
- box.innerHTML=Object.entries(definitions).map(
- ([key,info])=>`
- <div class="card">
- <h2>${escapeHTML(info[0])}</h2>
- <textarea id="field_${key}"
- placeholder="${info[1]==="LIST"?
- "One item per line":"Enter value"}"></textarea>
- <button onclick="saveField('${key}')">
- SAVE ${escapeHTML(info[0]).toUpperCase()}
- </button>
- </div>
- `
- ).join("");
-}
-
-window.loginAdmin=async function(){
- try{
- await signInWithEmailAndPassword(
- auth,
- document.getElementById("email").value.trim(),
- document.getElementById("password").value
- );
- say("Login successful!");
- }catch(error){
- say("Login error: "+error.message);
- }
-};
-
-window.logoutAdmin=async function(){
- await signOut(auth);
- say("Logged out");
-};
-
-onAuthStateChanged(auth,user=>{
- const logged=!!user;
- document.getElementById("login")
- .classList.toggle("hidden",logged);
-
- document.getElementById("dashboard")
- .classList.toggle("hidden",!logged);
-
- if(logged){
- createSections();
- loadData();
- }
+const app=initializeApp({
+apiKey:"AIzaSyA-akklxw1I1A317eWQ5ZOQqA2_sM4GlXo",
+databaseURL:"https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app",
+projectId:"golivesports-3ebe2",
+storageBucket:"golivesports-3ebe2.firebasestorage.app"
 });
+const db=getDatabase(app);
 
-window.loadData=async function(){
- try{
- const snapshot=await get(ref(db,"golive/admin"));
-
- currentData=snapshot.exists()?snapshot.val():{};
-
- Object.keys(definitions).forEach(key=>{
- const value=currentData[key];
-
- document.getElementById("field_"+key).value=
- value===undefined?"":
- Array.isArray(value)?value.join("\n"):String(value);
- });
-
- say("✅ Firebase connected successfully!");
- }catch(error){
- say("Loading error: "+error.message);
- }
+const sections={
+events:"EVENTS",categories:"CATEGORIES",sports:"SPORTS",
+highlights:"HIGHLIGHTS",version:"APP VERSION",whatsapp:"WHATSAPP",
+download:"DOWNLOAD URL",website:"WEBSITE",message:"MESSAGE",
+banner:"BANNER",ad:"AD URL",notification:"SEND NOTIFICATION",
+logos:"CAT LOGOS"
 };
+let data={},current="",matches=[];
 
-window.saveField=async function(key){
- if(!auth.currentUser){
- say("Please login first");
- return;
- }
+const home=document.getElementById("home");
+Object.entries(sections).forEach(([k,label])=>{
+let b=document.createElement("button");b.textContent=label;
+b.onclick=()=>openSection(k,label);home.appendChild(b);
+});
+let s=document.createElement("button");s.textContent="SOFASCORE";
+s.onclick=()=>{hideAll();document.getElementById("sofa").style.display="block";loadSofa()};
+home.appendChild(s);
 
- try{
- let value=document.getElementById("field_"+key).value;
+onValue(ref(db,"golive"),snap=>{
+data=snap.val()||{};
+document.getElementById("status").textContent="● Firebase connected";
+},e=>document.getElementById("status").textContent="Firebase error: "+e.message);
 
- if(definitions[key][1]==="LIST"){
- value=value.split("\n")
- .map(x=>x.trim())
- .filter(Boolean);
- }
+function hideAll(){home.style.display="none";
+document.getElementById("editor").style.display="none";
+document.getElementById("sofa").style.display="none";}
+window.showHome=()=>{hideAll();home.style.display="grid"};
 
- await set(ref(db,"golive/admin/"+key),value);
+function openSection(k,label){current=k;hideAll();
+document.getElementById("editor").style.display="block";
+document.getElementById("title").textContent=label;
+let v=data[k]??"";
+document.getElementById("value").value=
+Array.isArray(v)?v.join("\n"):typeof v==="object"?JSON.stringify(v,null,2):v;}
 
- say("✅ "+definitions[key][0]+" saved!");
+window.save=async()=>{
+await update(ref(db,"golive"),{[current]:document.getElementById("value").value});
+alert("Saved ✅");};
 
- }catch(error){
- say("Save error: "+error.message);
- }
-};
+window.loadSofa=async()=>{
+const box=document.getElementById("matches");box.innerHTML="Loading...";
+const sport=document.getElementById("sport").value;
+const date=new Date().toISOString().slice(0,10);
+try{
+let r=await fetch(`https://api.sofascore.com/api/v1/sport/${sport}/scheduled-events/${date}`);
+let j=await r.json();matches=j.events||[];drawMatches();
+}catch(e){box.innerHTML="Sofascore yanse: "+e.message}};
 
-</script>
-</body>
-</html>
+window.drawMatches=()=>{
+const q=document.getElementById("search").value.toLowerCase();
+const box=document.getElementById("matches");box.innerHTML="";
+matches.filter(m=>(m.homeTeam.name+" "+m.awayTeam.name).toLowerCase().includes(q))
+.forEach(m=>{
+let time=new Date(m.startTimestamp*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+let d=document.createElement("label");d.className="match";
+d.innerHTML=`<input type="checkbox" value="${m.id}" style="width:auto">
+<img src="https://api.sofascore.app/api/v1/team/${m.homeTeam.id}/image">
+<div><b>${m.homeTeam.name} vs ${m.awayTeam.name}</b><br>
+<small>${time} • ${m.tournament.name}</small></div>
+<img src="https://api.sofascore.app/api/v1/team/${m.awayTeam.id}/image">`;
+box.appendChild(d);});};
+
+window.addMatches=async()=>{
+let ids=[...document.querySelectorAll("#matches input:checked")].map(x=>+x.value);
+if(!ids.length)return alert("Hitamwo match imwe");
+let lines=matches.filter(m=>ids.includes(m.id)).map(m=>{
+let time=new Date(m.startTimestamp*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+return `${m.homeTeam.name} vs ${m.awayTeam.name} | ${time} | ${m.tournament.name}`;});
+let old=typeof data.events==="string"?data.events:"";
+await update(ref(db,"golive"),{events:(old?old+"\n":"")+lines.join("\n")});
+alert("Events zongewe ✅");};
+</script></body></html>
