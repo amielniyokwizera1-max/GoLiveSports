@@ -1,73 +1,252 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#08a96b">
+<meta name="theme-color" content="#00a879">
 <title>GoLiveSports Admin</title>
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d0b;color:white;font-family:Arial}
-header{background:#08a96b;color:#04170e;padding:18px;font-size:22px;font-weight:bold}
-main{max-width:700px;margin:auto;padding:15px}
-.box{background:#111a16;border:1px solid #284333;padding:15px;border-radius:12px;margin-bottom:15px}
-h2{font-size:18px}
-input,select{width:100%;padding:13px;margin:6px 0;background:#0b120e;border:1px solid #355341;border-radius:8px;color:white}
-button{background:#08a96b;color:#04170e;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
-.delete{background:#d63e3e;color:white}
-.secondary{background:#26372d;color:white}
-.item{background:#17231d;padding:12px;margin:8px 0;border-radius:8px}
+body{margin:0;background:#050b08;color:white;font-family:Arial;padding:14px}
+header{background:#00a879;padding:18px;border-radius:12px;margin-bottom:15px}
+h1{margin:0;font-size:23px}
+.card{background:#101b16;border:1px solid #294638;padding:15px;border-radius:12px;margin-bottom:13px}
+input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#17251e;color:white;border:1px solid #395445;border-radius:8px}
+textarea{min-height:75px}
+button{background:#00a879;color:#001b12;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer}
+.full{width:100%;margin-top:8px}
+.secondary{background:#263b30;color:white}
+.danger{background:#a52e35;color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hidden{display:none}
+.item{background:#192820;padding:12px;border-radius:8px;margin:8px 0}
+.item button{margin:5px}
+small{color:#9bb9a8}
+label{display:block;margin-top:8px;color:#b5ddc7;font-size:13px}
+#status{color:#65eab4;font-size:13px;margin-top:10px}
 </style>
 </head>
-
 <body>
-<header>⚙️ GoLiveSports ADMIN</header>
 
-<main>
-<div class="box" id="loginBox">
+<header>
+<h1>GO LIVE SPORTS</h1>
+<small>ADMIN CONTROL PANEL</small>
+</header>
+
+<div id="login" class="card">
 <h2>🔐 Admin Login</h2>
 <input id="email" type="email" placeholder="Admin email">
 <input id="password" type="password" placeholder="Password">
-<button id="loginBtn">LOGIN</button>
-<p id="loginMessage"></p>
+<button class="full" onclick="login()">LOGIN</button>
 </div>
 
 <div id="dashboard" class="hidden">
-
-<div class="box">
-<h2>Welcome Admin 👋</h2>
-<button id="logoutBtn" class="secondary">LOGOUT</button>
+<div class="card">
+<h2>⚙️ Dashboard</h2>
+<div id="status">Connecting...</div>
+<div class="grid">
+<button onclick="openSection('events')">⚽ EVENTS</button>
+<button onclick="openSection('categories')">📂 CATEGORIES</button>
+<button onclick="openSection('sports')">🏆 SPORTS</button>
+<button onclick="openSection('channels')">📺 TV CHANNELS</button>
+<button onclick="openSection('highlights')">🔥 HIGHLIGHTS</button>
+<button onclick="openSection('notifications')">🔔 NOTIFICATIONS</button>
+<button onclick="openSection('logos')">🖼️ CAT LOGOS</button>
+<button onclick="openSection('settings')">⚙️ APP SETTINGS</button>
+<button onclick="openSection('sofascore')">📊 SOFASCORE</button>
+<button onclick="openSection('ads')">📢 AD SETTINGS</button>
+</div>
+<button class="secondary full" onclick="refresh()">↻ REFRESH</button>
+<button class="danger full" onclick="logout()">LOGOUT</button>
 </div>
 
-<div class="box">
-<h2>⚽ Add Match</h2>
-<input id="home" placeholder="Home team">
-<input id="away" placeholder="Away team">
-<input id="competition" placeholder="Competition">
-<input id="date" type="date">
-<input id="time" type="time">
-<select id="status">
-<option>Upcoming</option>
-<option>Live</option>
-<option>Finished</option>
-</select>
-<input id="matchUrl" placeholder="Match link">
-<button id="addMatch">ADD MATCH</button>
+<div id="editor" class="card hidden">
+<h2 id="sectionTitle">Editor</h2>
+<div id="fields"></div>
+<button class="full" onclick="save()">SAVE CHANGES</button>
+<button class="secondary full" onclick="clearForm()">CLEAR FORM</button>
 </div>
 
-<div class="box">
-<h2>📺 Add TV Channel</h2>
-<input id="channelName" placeholder="Channel name">
-<input id="channelUrl" placeholder="Channel link">
-<button id="addChannel">ADD CHANNEL</button>
+<div id="records" class="card hidden">
+<h2>Saved information</h2>
+<div id="list"></div>
+</div>
 </div>
 
-<div class="box">
-<h2>🏆 Add Sport</h2>
-<input id="sportName" placeholder="Sport name">
-<button id="addSport">ADD SPORT</button>
-</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-<div class
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyA-akklxwlI1A317eWQ5ZOQqA2_sM4GlXo",
+ authDomain:"golivesports-3ebe2.firebaseapp.com",
+ databaseURL:"https://golivesports-3ebe2-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"golivesports-3ebe2",
+ storageBucket:"golivesports-3ebe2.firebasestorage.app",
+ messagingSenderId:"469544469623",
+ appId:"1:469544469623:web:2933ed2e1c05fc3c297272"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.database();
+
+/* Shared Firebase location */
+const ROOT="golive/admin";
+
+const schemas={
+ events:[
+ ["title","Match title"],["home","Home team"],["away","Away team"],
+ ["league","Competition"],["status","Live / Upcoming / Finished"],
+ ["date","Date"],["time","Time"],["streamUrl","Stream URL"]
+ ],
+ categories:[
+ ["name","Category name"],["icon","Icon"],["logo","Logo URL"]
+ ],
+ sports:[
+ ["name","Sport name"],["icon","Icon"]
+ ],
+ channels:[
+ ["name","Channel name"],["category","Category"],
+ ["logo","Logo URL"],["streamUrl","Channel URL"]
+ ],
+ highlights:[
+ ["title","Title"],["description","Description"],
+ ["image","Image URL"],["url","Video URL"]
+ ],
+ notifications:[
+ ["title","Notification title"],["body","Message"],["url","URL"]
+ ],
+ logos:[
+ ["name","Category name"],["url","Logo URL"]
+ ],
+ settings:[
+ ["version","App version"],["whatsapp","WhatsApp URL"],
+ ["download","Download URL"],["website","Website URL"],
+ ["message","Message"],["messageurl","Message URL"],
+ ["banner","Banner"],["bannerurl","Banner URL"]
+ ],
+ sofascore:[
+ ["url","SofaScore URL"],["category","Category"]
+ ],
+ ads:[
+ ["url","Advertisement URL"],["repeat","Repeat"],
+ ["enabled","Enabled (true/false)"]
+ ]
+};
+
+let section="";
+let editing=null;
+let allData={};
+
+function status(t){
+ document.getElementById("status").textContent=t;
+}
+
+function login(){
+ auth.signInWithEmailAndPassword(
+ document.getElementById("email").value.trim(),
+ document.getElementById("password").value
+ ).catch(e=>alert(e.message));
+}
+
+function logout(){auth.signOut()}
+
+auth.onAuthStateChanged(user=>{
+ document.getElementById("login").classList.toggle("hidden",!!user);
+ document.getElementById("dashboard").classList.toggle("hidden",!user);
+ if(user)refresh();
+});
+
+async function refresh(){
+ try{
+ const s=await db.ref(ROOT).once("value");
+ allData=s.val()||{};
+ status("✅ Firebase connected");
+ if(section)render();
+ }catch(e){status("Firebase error: "+e.message)}
+}
+
+function openSection(s){
+ section=s;editing=null;
+ document.getElementById("editor").classList.remove("hidden");
+ document.getElementById("records").classList.remove("hidden");
+ document.getElementById("sectionTitle").textContent=s.toUpperCase();
+ clearForm();
+ render();
+}
+
+function clearForm(){
+ editing=null;
+ document.getElementById("fields").innerHTML="";
+ schemas[section].forEach(([key,label])=>{
+ const l=document.createElement("label");
+ l.textContent=label;
+ const i=document.createElement("input");
+ i.id="f_"+key;
+ i.placeholder=label;
+ document.getElementById("fields").append(l,i);
+ });
+}
+
+function fillForm(item,key){
+ editing=key;
+ schemas[section].forEach(([name])=>{
+ document.getElementById("f_"+name).value=item[name]||"";
+ });
+ document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+}
+
+async function save(){
+ try{
+ const obj={};
+ schemas[section].forEach(([key])=>{
+ obj[key]=document.getElementById("f_"+key).value.trim();
+ });
+ if(!Object.values(obj).some(Boolean)){
+ alert("Please enter information");
+ return;
+ }
+ if(editing){
+ await db.ref(ROOT+"/"+section+"/"+editing).set(obj);
+ }else{
+ await db.ref(ROOT+"/"+section).push(obj);
+ }
+ alert("✅ Saved successfully!");
+ clearForm();
+ await refresh();
+ }catch(e){alert("Save error: "+e.message)}
+}
+
+function render(){
+ const box=document.getElementById("list");
+ box.innerHTML="";
+ const data=allData[section]||{};
+ Object.entries(data).forEach(([key,item])=>{
+ const div=document.createElement("div");
+ div.className="item";
+ const title=document.createElement("b");
+ title.textContent=item.title||item.name||item.home||key;
+ div.appendChild(title);
+ const edit=document.createElement("button");
+ edit.textContent="EDIT";
+ edit.onclick=()=>fillForm(item,key);
+ const del=document.createElement("button");
+ del.className="danger";
+ del.textContent="DELETE";
+ del.onclick=async()=>{
+ if(confirm("Delete this item?")){
+ await db.ref(ROOT+"/"+section+"/"+key).remove();
+ await refresh();
+ }
+ };
+ div.append(edit,del);
+ box.appendChild(div);
+ });
+ if(!box.children.length)box.textContent="No records available.";
+}
+</script>
+</body>
+</html>
